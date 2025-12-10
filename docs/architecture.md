@@ -46,6 +46,11 @@ The system is an intelligent scheduling assistant that:
 - Email/notification provider (Resend, SendGrid, etc.).
 - Optional analytics/logging platforms.
 
+### 2.6 Developer Tooling
+
+- Database scripts use the modern Drizzle CLI commands: `pnpm run db:generate`, `pnpm run db:migrate`, and `pnpm run db:push`.
+- All scripts share `drizzle.config.ts`, which now points to `src/lib/server/db/schema.ts` for schema definitions and `drizzle/` for generated SQL.
+
 ## 3. Data Model
 
 ### 3.1 SQLite Tables

@@ -11,7 +11,10 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"format": "prettier --write .",
-		"lint": "prettier --check . && eslint ."
+		"lint": "prettier --check . && eslint .",
+		"db:generate": "drizzle-kit generate --config ./drizzle.config.ts",
+		"db:migrate": "drizzle-kit migrate --config ./drizzle.config.ts",
+		"db:push": "drizzle-kit push --config ./drizzle.config.ts"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.2.9",
@@ -22,6 +25,8 @@
 		"@sveltejs/kit": "^2.21.1",
 		"@sveltejs/vite-plugin-svelte": "^5.0.3",
 		"@tailwindcss/vite": "^4.1.8",
+		"@types/better-sqlite3": "^7.6.13",
+		"drizzle-kit": "^0.31.8",
 		"eslint": "^9.28.0",
 		"eslint-config-prettier": "^10.1.5",
 		"eslint-plugin-svelte": "^3.9.1",
@@ -37,7 +42,10 @@
 		"vite": "^6.3.5"
 	},
 	"dependencies": {
-		"hono": "^4.7.11"
+		"better-sqlite3": "^12.5.0",
+		"drizzle-orm": "^0.45.0",
+		"hono": "^4.7.11",
+		"mongodb": "^7.0.0"
 	},
 	"pnpm": {
 		"onlyBuiltDependencies": [

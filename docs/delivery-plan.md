@@ -5,6 +5,7 @@
 ### Epic 1 – Foundational Setup
 
 - Validate repo tooling (lint, format, Tailwind).
+- Align database CLI workflow on `pnpm run db:generate`, `pnpm run db:migrate`, and `pnpm run db:push` scripts.
 - Add `.env.example`, secrets loading, health checks.
 
 ### Epic 2 – Authentication & User Management
