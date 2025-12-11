@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-	<title>Hono + SvelteKit Starter</title>
+	<title>Autocal</title>
 	<meta name="description" content="Hono + SvelteKit starter app" />
 </svelte:head>
 
