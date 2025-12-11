@@ -40,3 +40,24 @@ export const schedulesRelations = relations(schedules, ({ one }) => ({
 		references: [users.id]
 	})
 }));
+
+// sessions: stores refresh-token sessions for rotating JWT refresh tokens
+export const sessions = sqliteTable('sessions', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => randomUUID()),
+	userId: text('user_id')
+		.notNull()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	refreshTokenHash: text('refresh_token_hash').notNull(),
+	createdAt: text('created_at').notNull().$defaultFn(now),
+	expiresAt: text('expires_at').notNull(),
+	revokedAt: text('revoked_at').$type<string | null>()
+});
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+	user: one(users, {
+		fields: [sessions.userId],
+		references: [users.id]
+	})
+}));
