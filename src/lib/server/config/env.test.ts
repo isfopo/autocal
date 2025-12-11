@@ -27,14 +27,14 @@ const setEnv = (values: Partial<NodeJS.ProcessEnv>) => {
 	};
 };
 
-const resetEnv = () => {
+export const resetEnv = () => {
 	process.env = { ...ORIGINAL_ENV };
 	for (const key of ENV_KEYS_TO_CLEAR) {
 		delete process.env[key];
 	}
 };
 
-const seedEnv = (environment: AppEnvironment) => {
+export const seedEnv = (environment: AppEnvironment) => {
 	setEnv({
 		APP_ENV: environment,
 		[`DATABASE_URL_${environment.toUpperCase()}`]: `file:./var/sqlite/${environment}.db`,

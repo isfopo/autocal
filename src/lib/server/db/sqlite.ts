@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 
 import * as schema from './schema';
+import { loadAppConfig } from '../config/env';
 
 const resolveFilePath = (databaseUrl: string): string => {
 	if (databaseUrl.startsWith('file:')) {
@@ -12,7 +13,9 @@ const resolveFilePath = (databaseUrl: string): string => {
 };
 
 const createClient = () => {
-	const databaseUrl = process.env.DATABASE_URL ?? 'file:./var/sqlite/app.db';
+	const {
+		database: { url: databaseUrl }
+	} = loadAppConfig();
 	const filePath = resolveFilePath(databaseUrl);
 
 	return new Database(filePath, {
