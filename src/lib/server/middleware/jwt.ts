@@ -4,6 +4,13 @@ import type { JWTPayload } from 'jose';
 import { TextEncoder } from 'util';
 import { loadAppConfig } from '../config/env';
 
+// Extend Hono context to include user property
+declare module 'hono' {
+	interface ContextVariableMap {
+		user: JWTPayload;
+	}
+}
+
 /**
  * Middleware to protect routes by verifying JWT access tokens.
  * Returns 401 if missing/invalid, attaches payload to context on success.

@@ -15,7 +15,7 @@ export class SchedulesRepository {
 		title?: string;
 		preferences?: Record<string, unknown>;
 	}): Promise<Schedule> {
-		const [schedule] = await db
+		const [schedule] = await db()
 			.insert(schedules)
 			.values({
 				userId: data.userId,
@@ -32,7 +32,7 @@ export class SchedulesRepository {
 	}
 
 	async findByUserId(userId: string): Promise<Schedule[]> {
-		return db
+		return db()
 			.select()
 			.from(schedules)
 			.where(eq(schedules.userId, userId))
@@ -40,14 +40,14 @@ export class SchedulesRepository {
 	}
 
 	async updateStatus(id: string, status: string): Promise<void> {
-		await db
+		await db()
 			.update(schedules)
 			.set({ status, updatedAt: new Date().toISOString() })
 			.where(eq(schedules.id, id));
 	}
 
 	async updateIcsSlug(id: string, icsSlug: string): Promise<void> {
-		await db
+		await db()
 			.update(schedules)
 			.set({ icsSlug, updatedAt: new Date().toISOString() })
 			.where(eq(schedules.id, id));
@@ -57,7 +57,7 @@ export class SchedulesRepository {
 // Schedule Sessions Repository
 export class ScheduleSessionsRepository {
 	async create(data: { scheduleId: string; currentStage?: string }): Promise<ScheduleSession> {
-		const [session] = await db
+		const [session] = await db()
 			.insert(scheduleSessions)
 			.values({
 				scheduleId: data.scheduleId,
@@ -73,7 +73,7 @@ export class ScheduleSessionsRepository {
 	}
 
 	async findByScheduleId(scheduleId: string): Promise<ScheduleSession[]> {
-		return db
+		return db()
 			.select()
 			.from(scheduleSessions)
 			.where(eq(scheduleSessions.scheduleId, scheduleId))
@@ -81,7 +81,7 @@ export class ScheduleSessionsRepository {
 	}
 
 	async updateStage(id: string, stage: string): Promise<void> {
-		await db
+		await db()
 			.update(scheduleSessions)
 			.set({ currentStage: stage, updatedAt: new Date().toISOString() })
 			.where(eq(scheduleSessions.id, id));
@@ -97,7 +97,7 @@ export class QuestionsAnswersRepository {
 		topicTags?: string[];
 		confidence?: number;
 	}): Promise<QuestionAnswer> {
-		const [qa] = await db
+		const [qa] = await db()
 			.insert(questionsAnswers)
 			.values({
 				scheduleSessionId: data.scheduleSessionId,
@@ -111,7 +111,7 @@ export class QuestionsAnswersRepository {
 	}
 
 	async findBySessionId(sessionId: string): Promise<QuestionAnswer[]> {
-		return db
+		return db()
 			.select()
 			.from(questionsAnswers)
 			.where(eq(questionsAnswers.scheduleSessionId, sessionId))
@@ -128,7 +128,7 @@ export class EventsRepository {
 		endTime: string;
 		description?: string;
 	}): Promise<Event> {
-		const [event] = await db
+		const [event] = await db()
 			.insert(events)
 			.values({
 				scheduleId: data.scheduleId,
@@ -142,7 +142,7 @@ export class EventsRepository {
 	}
 
 	async findByScheduleId(scheduleId: string): Promise<Event[]> {
-		return db
+		return db()
 			.select()
 			.from(events)
 			.where(eq(events.scheduleId, scheduleId))
