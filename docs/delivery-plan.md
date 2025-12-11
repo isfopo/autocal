@@ -8,13 +8,13 @@
 - Align database CLI workflow on `pnpm run db:generate`, `pnpm run db:migrate`, and `pnpm run db:push` scripts.
 - Add `.env.example`, secrets loading, health checks.
 
-### Epic 2 – Authentication & User Management
+### Epic 2 – Authentication & User Management ✅
 
 - Configure SQLite ORM migrations (`users`, `sessions`).
 - Implement auth service (register/login/refresh/logout).
 - Build JWT middleware and frontend auth flows.
 
-### Epic 3 – Schedule Metadata & Conversation Persistence
+### Epic 3 – Schedule Metadata & Conversation Persistence ✅
 
 - Extend schema (`schedules`, `schedule_sessions`, `questions_answers`).
 - Implement repositories/services for CRUD and status transitions.

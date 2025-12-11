@@ -1,8 +1,58 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { Hono } from 'hono';
+import { loadAppConfig } from '$lib/server/config/env';
+import { register, login, refreshToken, logout } from '$lib/server/services/auth';
 import { jwtAuth } from '$lib/server/middleware/jwt';
 
 const app = new Hono().basePath('/api');
+
+/**
+ * Auth Endpoints
+ */
+app.post('/auth/register', async (c) => {
+	const { email, password } = await c.req.json();
+	const user = await register(email, password);
+	return c.json(user, 201);
+});
+
+app.post('/auth/login', async (c) => {
+	const { email, password } = await c.req.json();
+	const { accessToken, refreshToken } = await login(email, password);
+	const config = loadAppConfig();
+	c.header(
+		'Set-Cookie',
+		`${config.cookies.refreshTokenName}=${refreshToken}; HttpOnly; Path=/; SameSite=${config.cookies.sameSite};${config.cookies.secure ? ' Secure;' : ''}`
+	);
+	return c.json({ accessToken });
+});
+
+app.post('/auth/refresh', async (c) => {
+	const config = loadAppConfig();
+	const incoming = c.req
+		.header('Cookie')
+		?.match(new RegExp(`${config.cookies.refreshTokenName}=([^;]+)`))?.[1];
+	if (!incoming) return c.json({ error: 'No refresh token' }, 401);
+	const { accessToken, refreshToken: newRt } = await refreshToken(incoming);
+	c.header(
+		'Set-Cookie',
+		`${config.cookies.refreshTokenName}=${newRt}; HttpOnly; Path=/; SameSite=${config.cookies.sameSite};${config.cookies.secure ? ' Secure;' : ''}`
+	);
+	return c.json({ accessToken });
+});
+
+app.post('/auth/logout', async (c) => {
+	const config = loadAppConfig();
+	const incoming = c.req
+		.header('Cookie')
+		?.match(new RegExp(`${config.cookies.refreshTokenName}=([^;]+)`))?.[1];
+	if (incoming) await logout(incoming);
+	// Clear cookie
+	c.header(
+		'Set-Cookie',
+		`${config.cookies.refreshTokenName}=; HttpOnly; Path=/; SameSite=${config.cookies.sameSite}; Max-Age=0;${config.cookies.secure ? ' Secure;' : ''}`
+	);
+	return c.json({ success: true });
+});
 
 app.get('/hello', (c) => {
 	return c.json({
@@ -10,6 +60,29 @@ app.get('/hello', (c) => {
 	});
 });
 
+// Admin/Debug endpoints (protected)
+app.get('/admin/schedules', jwtAuth, async (c) => {
+	const { SchedulesService } = await import('$lib/server/services/schedules');
+	const service = new SchedulesService();
+	const user = c.get('user');
+	if (!user || typeof user.sub !== 'string') return c.json({ error: 'Unauthorized' }, 401);
+	const schedules = await service.getUserSchedules(user.sub);
+	return c.json(schedules);
+});
+
+app.get('/admin/schedules/:id/qa', jwtAuth, async (c) => {
+	const { SchedulesService } = await import('$lib/server/services/schedules');
+	const service = new SchedulesService();
+	const user = c.get('user');
+	if (!user || typeof user.sub !== 'string') return c.json({ error: 'Unauthorized' }, 401);
+	const scheduleId = c.req.param('id');
+	const schedule = await service.getSchedule(scheduleId);
+	if (!schedule || schedule.userId !== user.sub) return c.json({ error: 'Not found' }, 404);
+	const qa = await service.getScheduleQA(scheduleId);
+	return c.json(qa);
+});
+
+// Protected wildcard endpoint
 app.get('/:wild', jwtAuth, (c) => {
 	const wild = c.req.param('wild');
 	return c.json({

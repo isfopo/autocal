@@ -23,7 +23,7 @@ The system is an intelligent scheduling assistant that:
 
 - **Delivery:** REST + WebSocket endpoints.
 - **Middleware:** JWT authentication, rate limiting, error handling, logging.
-- **Modules:** Auth, Conversation, Schedule, Calendar, Notifications, LLM Gateway.
+- **Modules:** Auth (`/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`), Schedule (`/admin/schedules`, `/admin/schedules/:id/qa`), Conversation, Calendar, Notifications, LLM Gateway.
 
 ### 2.3 Service Layer
 
@@ -57,9 +57,10 @@ The system is an intelligent scheduling assistant that:
 
 - `users`: `id`, `email`, `password_hash`, `name`, `created_at`, `updated_at`.
 - `schedules`: `id`, `user_id`, `title`, `status` (collecting, preview, approved, active, archived), `preferences_json`, `ics_slug`, timestamps.
-- `schedule_sessions`: conversation runs with current stage, message pointers.
-- `questions_answers`: stores each question, answer, topic tags, confidence metadata.
-- `events` (optional): structured schedule events for analytics and comparisons.
+- `schedule_sessions`: `id`, `schedule_id`, `current_stage`, `message_pointer`, timestamps.
+- `questions_answers`: `id`, `schedule_session_id`, `question`, `answer`, `topic_tags`, `confidence`, `created_at`.
+- `events`: `id`, `schedule_id`, `title`, `start_time`, `end_time`, `description`, `created_at`.
+- `sessions`: `id`, `user_id`, `refresh_token_hash`, `created_at`, `expires_at`, `revoked_at`.
 
 ### 3.2 MongoDB Collections
 

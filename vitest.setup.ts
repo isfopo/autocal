@@ -6,8 +6,9 @@ resetEnv();
 seedEnv('local');
 
 const { migrate } = await import('drizzle-orm/better-sqlite3/migrator');
-const { db } = await import('./src/lib/server/db/sqlite');
+const { getDb } = await import('./src/lib/server/db/sqlite');
 
+const db = getDb();
 await migrate(db, { migrationsFolder: path.resolve(process.cwd(), 'drizzle') });
 
 // Clean tables before test suite to ensure idempotent runs

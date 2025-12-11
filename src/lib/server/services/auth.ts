@@ -18,12 +18,12 @@ export async function register(
 	password: string
 ): Promise<{ id: string; email: string }> {
 	const normalizedEmail = email.trim().toLowerCase();
-	const existing = await db.select().from(users).where(eq(users.email, normalizedEmail));
+	const existing = await db().select().from(users).where(eq(users.email, normalizedEmail));
 	if (existing.length > 0) {
 		throw new Error('User with that email already exists');
 	}
 	const passwordHash = await argon2.hash(password);
-	const [newUser] = await db
+	const [newUser] = await db()
 		.insert(users)
 		.values({ email: normalizedEmail, passwordHash })
 		.returning({ id: users.id, email: users.email });
@@ -39,7 +39,7 @@ export async function login(
 ): Promise<{ accessToken: string; refreshToken: string }> {
 	const config = loadAppConfig();
 	const normalizedEmail = email.trim().toLowerCase();
-	const [user] = await db.select().from(users).where(eq(users.email, normalizedEmail));
+	const [user] = await db().select().from(users).where(eq(users.email, normalizedEmail));
 	if (!user || !(await argon2.verify(user.passwordHash, password))) {
 		throw new Error('Invalid credentials');
 	}
@@ -52,7 +52,7 @@ export async function login(
 	const refreshToken = randomUUID();
 	const refreshHash = await argon2.hash(refreshToken);
 	const expiresAt = new Date(Date.now() + config.jwt.refreshTokenTtlSeconds * 1000).toISOString();
-	await db
+	await db()
 		.insert(sessions)
 		.values({ userId: user.id, refreshTokenHash: refreshHash, expiresAt, createdAt: now() });
 	return { accessToken, refreshToken };
@@ -65,7 +65,7 @@ export async function refreshToken(
 	existingRefreshToken: string
 ): Promise<{ accessToken: string; refreshToken: string }> {
 	const config = loadAppConfig();
-	const sessionList = await db
+	const sessionList = await db()
 		.select()
 		.from(sessions)
 		.where(and(isNull(sessions.revokedAt), gt(sessions.expiresAt, now())));
@@ -80,8 +80,8 @@ export async function refreshToken(
 	if (!session) {
 		throw new Error('invalid or expired session');
 	}
-	await db.update(sessions).set({ revokedAt: now() }).where(eq(sessions.id, session.id));
-	const [user] = await db.select().from(users).where(eq(users.id, session.userId));
+	await db().update(sessions).set({ revokedAt: now() }).where(eq(sessions.id, session.id));
+	const [user] = await db().select().from(users).where(eq(users.id, session.userId));
 	if (!user) {
 		throw new Error('User not found for session');
 	}
@@ -94,7 +94,7 @@ export async function refreshToken(
 	const refreshToken = randomUUID();
 	const refreshHash = await argon2.hash(refreshToken);
 	const expiresAt = new Date(Date.now() + config.jwt.refreshTokenTtlSeconds * 1000).toISOString();
-	await db
+	await db()
 		.insert(sessions)
 		.values({ userId: user.id, refreshTokenHash: refreshHash, expiresAt, createdAt: now() });
 	return { accessToken, refreshToken };
@@ -104,14 +104,14 @@ export async function refreshToken(
  * Logs out a user by invalidating the given refresh token.
  */
 export async function logout(refreshToken: string): Promise<void> {
-	const sessionList = await db
+	const sessionList = await db()
 		.select()
 		.from(sessions)
 		.where(and(isNull(sessions.revokedAt), gt(sessions.expiresAt, now())));
 	await Promise.any(
 		sessionList.map(async (s) => {
 			if (await argon2.verify(s.refreshTokenHash, refreshToken)) {
-				return db.update(sessions).set({ revokedAt: now() }).where(eq(sessions.id, s.id));
+				return db().update(sessions).set({ revokedAt: now() }).where(eq(sessions.id, s.id));
 			}
 			throw new Error('no match');
 		})

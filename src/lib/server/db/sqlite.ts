@@ -34,4 +34,14 @@ declare global {
 
 const isProd = process.env.NODE_ENV === 'production';
 
-export const db: SqliteDb = isProd ? createDb() : (globalThis._sqliteDb ??= createDb());
+// Lazy database initialization to avoid SSR issues
+let _db: SqliteDb | undefined;
+
+export const getDb = (): SqliteDb => {
+	if (_db) return _db;
+	_db = isProd ? createDb() : (globalThis._sqliteDb ??= createDb());
+	return _db;
+};
+
+// Export db as a function for lazy initialization
+export const db = getDb;
