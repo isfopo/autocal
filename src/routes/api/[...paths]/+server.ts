@@ -79,15 +79,18 @@ app.post('/conversation/start', jwtAuth, async (c) => {
 		const user = c.get('user');
 		if (!user || typeof user.sub !== 'string') return c.json({ error: 'Unauthorized' }, 401);
 
-		const { conversationService } = await import('$lib/server/services/conversation');
-		const conversationState = await conversationService.startConversation(user.sub);
+		const { conversationalEngine } = await import('$lib/server/services/conversational-engine');
+		const context = await conversationalEngine.startConversation(user.sub);
 
-		// Get the first question
-		const response = conversationService.getNextQuestion(conversationState);
+		// Generate initial conversational message
+		const { response } = await conversationalEngine.processUserResponse(
+			context,
+			'Hello, I want to create a personalized schedule.'
+		);
 
 		return c.json({
-			conversationId: conversationState.id,
-			question: response.question?.text || null,
+			conversationId: context.conversationId,
+			message: response.message,
 			progress: response.progress,
 			isComplete: response.isComplete
 		});
@@ -105,29 +108,29 @@ app.post('/conversation/continue', jwtAuth, async (c) => {
 		const user = c.get('user');
 		if (!user || typeof user.sub !== 'string') return c.json({ error: 'Unauthorized' }, 401);
 
-		const { conversationId, answer, questionId } = await c.req.json();
+		const { conversationId, answer } = await c.req.json();
 
-		if (!conversationId || !answer || !questionId) {
-			return c.json({ error: 'Missing required fields: conversationId, answer, questionId' }, 400);
+		if (!conversationId || !answer) {
+			return c.json({ error: 'Missing required fields: conversationId, answer' }, 400);
 		}
 
-		const { conversationService } = await import('$lib/server/services/conversation');
+		const { conversationalEngine } = await import('$lib/server/services/conversational-engine');
 
-		// For now, create a mock conversation state since we don't have persistence yet
-		// TODO: Load from database
-		const mockState = await conversationService.startConversation(user.sub);
-		mockState.id = conversationId;
+		// Load existing conversation context
+		let context = await conversationalEngine.loadConversation(conversationId);
+		if (!context) {
+			// Create new context if not found
+			context = await conversationalEngine.startConversation(user.sub);
+		}
 
-		// Submit the answer
-		const updatedState = await conversationService.submitAnswer(mockState, questionId, answer);
-
-		// Get the next question
-		const response = conversationService.getNextQuestion(updatedState);
+		// Process the user response
+		const { response } = await conversationalEngine.processUserResponse(context, answer);
 
 		return c.json({
-			question: response.question?.text || null,
+			message: response.message,
 			progress: response.progress,
-			isComplete: response.isComplete
+			isComplete: response.isComplete,
+			extractedData: response.extractedData
 		});
 	} catch (error) {
 		console.error('Continue conversation error:', error);

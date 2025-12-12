@@ -7,7 +7,7 @@
 
 import { loadAppConfig } from '../config/env';
 import { LLMService as BaseLLMService, type LLMConfig } from '../llm/index';
-import type { LLMMessage } from '../llm/types';
+import type { LLMMessage, LLMProviderConfig } from '../llm/types';
 import { createScheduleGenerationPrompt } from '../llm/prompts';
 
 /**
@@ -139,6 +139,13 @@ export class ApplicationLLMService {
 	 */
 	getAvailableProviders(): string[] {
 		return this.llmService.getAvailableProviders();
+	}
+
+	/**
+	 * Generate text using the configured provider (low-level access)
+	 */
+	async generate(messages: LLMMessage[], config?: Partial<LLMProviderConfig>): Promise<string> {
+		return await this.llmService.generate(messages, config);
 	}
 
 	/**

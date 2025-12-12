@@ -9,7 +9,6 @@
 
 	let conversationId = '';
 	let messages: Array<{ role: 'user' | 'assistant'; content: string; timestamp: Date }> = [];
-	let currentQuestion: string | null = null;
 	let isComplete = false;
 	let progress = 0;
 	let isLoading = false;
@@ -38,14 +37,13 @@
 
 			const data = await response.json();
 			conversationId = data.conversationId;
-			currentQuestion = data.question;
 			progress = data.progress;
 
 			// Add initial assistant message
 			messages = [
 				{
 					role: 'assistant',
-					content: `Hi! I'm here to help you create a personalized schedule. Let's start by learning about your goals and preferences.\n\n${currentQuestion}`,
+					content: data.message,
 					timestamp: new Date()
 				}
 			];
@@ -78,8 +76,7 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					conversationId,
-					answer,
-					questionId: currentQuestion // This should be the question ID, not text
+					answer
 				})
 			});
 
@@ -96,8 +93,7 @@
 					...messages,
 					{
 						role: 'assistant',
-						content:
-							'Great! I have all the information I need to create your personalized schedule. Let me generate that for you now...',
+						content: data.message,
 						timestamp: new Date()
 					}
 				];
@@ -107,15 +103,14 @@
 					goto('/schedules');
 				}, 2000);
 			} else {
-				currentQuestion = data.question;
 				progress = data.progress;
 
-				// Add next question
+				// Add assistant response
 				messages = [
 					...messages,
 					{
 						role: 'assistant',
-						content: data.question,
+						content: data.message,
 						timestamp: new Date()
 					}
 				];
@@ -160,11 +155,11 @@
 				{/if}
 			</div>
 
-			{#if !isComplete && currentQuestion}
+			{#if !isComplete}
 				<ChatInput
 					on:submit={submitAnswer}
 					disabled={isLoading}
-					placeholder="Type your answer here..."
+					placeholder="Tell me about your goals, schedule preferences, or anything else..."
 				/>
 			{/if}
 
