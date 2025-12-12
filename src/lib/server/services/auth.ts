@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { SignJWT } from 'jose';
 import { TextEncoder } from 'util';
 import { eq, and, isNull, gt } from 'drizzle-orm';
+import bcrypt from 'bcrypt';
 import { db } from '../db/sqlite';
 import { users, sessions } from '../db/schema';
 import { loadAppConfig } from '../config/env';
@@ -22,7 +23,7 @@ export async function register(
 	if (existing.length > 0) {
 		throw new Error('User with that email already exists');
 	}
-	const passwordHash = await argon2.hash(password);
+	const passwordHash = await bcrypt.hash(password, 10);
 	const [newUser] = await db()
 		.insert(users)
 		.values({ email: normalizedEmail, passwordHash })
@@ -40,7 +41,7 @@ export async function login(
 	const config = loadAppConfig();
 	const normalizedEmail = email.trim().toLowerCase();
 	const [user] = await db().select().from(users).where(eq(users.email, normalizedEmail));
-	if (!user || !(await argon2.verify(user.passwordHash, password))) {
+	if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
 		throw new Error('Invalid credentials');
 	}
 	const accessToken = await new SignJWT({ sub: user.id, email: user.email })
@@ -50,7 +51,7 @@ export async function login(
 		.setIssuer(config.jwt.issuer)
 		.sign(new TextEncoder().encode(config.jwt.accessSecret));
 	const refreshToken = randomUUID();
-	const refreshHash = await argon2.hash(refreshToken);
+	const refreshHash = await bcrypt.hash(refreshToken, 10);
 	const expiresAt = new Date(Date.now() + config.jwt.refreshTokenTtlSeconds * 1000).toISOString();
 	await db()
 		.insert(sessions)
@@ -71,7 +72,7 @@ export async function refreshToken(
 		.where(and(isNull(sessions.revokedAt), gt(sessions.expiresAt, now())));
 	const session = await Promise.any(
 		sessionList.map(async (s) => {
-			if (await argon2.verify(s.refreshTokenHash, existingRefreshToken)) {
+			if (await bcrypt.compare(existingRefreshToken, s.refreshTokenHash)) {
 				return s;
 			}
 			throw new Error('no match');
@@ -92,7 +93,7 @@ export async function refreshToken(
 		.setIssuer(config.jwt.issuer)
 		.sign(new TextEncoder().encode(config.jwt.accessSecret));
 	const refreshToken = randomUUID();
-	const refreshHash = await argon2.hash(refreshToken);
+	const refreshHash = await bcrypt.hash(refreshToken, 10);
 	const expiresAt = new Date(Date.now() + config.jwt.refreshTokenTtlSeconds * 1000).toISOString();
 	await db()
 		.insert(sessions)
@@ -110,7 +111,7 @@ export async function logout(refreshToken: string): Promise<void> {
 		.where(and(isNull(sessions.revokedAt), gt(sessions.expiresAt, now())));
 	await Promise.any(
 		sessionList.map(async (s) => {
-			if (await argon2.verify(s.refreshTokenHash, refreshToken)) {
+			if (await bcrypt.compare(refreshToken, s.refreshTokenHash)) {
 				return db().update(sessions).set({ revokedAt: now() }).where(eq(sessions.id, s.id));
 			}
 			throw new Error('no match');

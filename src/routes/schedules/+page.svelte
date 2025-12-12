@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { isAuthenticated, user } from '$lib/stores/auth';
+	import { isAuthenticated } from '$lib/stores/auth';
 
 	let schedules = $state([] as any[]);
 	let loading = $state(true);

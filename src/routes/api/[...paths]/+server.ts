@@ -10,9 +10,14 @@ const app = new Hono().basePath('/api');
  * Auth Endpoints
  */
 app.post('/auth/register', async (c) => {
-	const { email, password } = await c.req.json();
-	const user = await register(email, password);
-	return c.json(user, 201);
+	try {
+		const { email, password } = await c.req.json();
+		const user = await register(email, password);
+		return c.json(user, 201);
+	} catch (error) {
+		console.error('Register error:', error);
+		return c.json({ error: error instanceof Error ? error.message : 'Registration failed' }, 400);
+	}
 });
 
 app.post('/auth/login', async (c) => {
@@ -90,4 +95,9 @@ app.get('/:wild', jwtAuth, (c) => {
 	});
 });
 
+// Universal handler that delegates all HTTP methods to Hono
 export const GET: RequestHandler = ({ request }) => app.fetch(request);
+export const POST: RequestHandler = ({ request }) => app.fetch(request);
+export const PUT: RequestHandler = ({ request }) => app.fetch(request);
+export const DELETE: RequestHandler = ({ request }) => app.fetch(request);
+export const PATCH: RequestHandler = ({ request }) => app.fetch(request);

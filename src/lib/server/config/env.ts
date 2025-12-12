@@ -86,16 +86,25 @@ const readNumber = (value: string | undefined, fallback: number): number => {
 export const loadAppConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
 	const environment = isValidEnvironment(env.APP_ENV) ? env.APP_ENV : 'local';
 
-	const databaseUrl = readEnvValue(env, 'DATABASE_URL', environment, { required: true });
-	const accessSecret = readEnvValue(env, 'JWT_ACCESS_SECRET', environment, { required: true });
-	const refreshSecret = readEnvValue(env, 'JWT_REFRESH_SECRET', environment, { required: true });
-
-	const accessTtl = readNumber(env.JWT_ACCESS_TTL_SECONDS, 60 * 15);
-	const refreshTtl = readNumber(env.JWT_REFRESH_TTL_SECONDS, 60 * 60 * 24 * 7);
-
-	const refreshTokenName = readEnvValue(env, 'REFRESH_TOKEN_COOKIE_NAME', environment, {
+	const databaseUrl = readEnvValue(env, 'DATABASE_URL', environment, {
+		required: environment !== 'local',
+		fallback: 'file:./var/sqlite/local.db'
+	})!;
+	const accessSecret = readEnvValue(env, 'JWT_ACCESS_SECRET', environment, {
+		required: environment !== 'local',
+		fallback: 'local-access-secret'
+	})!;
+	const refreshSecret = readEnvValue(env, 'JWT_REFRESH_SECRET', environment, {
+		required: environment !== 'local',
+		fallback: 'local-refresh-secret'
+	})!;
+	const refreshTokenCookieName = readEnvValue(env, 'REFRESH_TOKEN_COOKIE_NAME', environment, {
+		required: environment !== 'local',
 		fallback: 'autocal_refresh'
-	});
+	})!;
+
+	const accessTtl = readNumber(env.JWT_ACCESS_TTL_SECONDS, 900); // 15 minutes
+	const refreshTtl = readNumber(env.JWT_REFRESH_TTL_SECONDS, 604800); // 7 days
 
 	const issuer = env.JWT_ISSUER ?? 'autocal';
 	const secureCookies = environment !== 'local';
@@ -114,7 +123,7 @@ export const loadAppConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig =
 			issuer
 		},
 		cookies: {
-			refreshTokenName: refreshTokenName ?? 'autocal_refresh',
+			refreshTokenName: refreshTokenCookieName,
 			secure: secureCookies,
 			sameSite,
 			path: '/'
