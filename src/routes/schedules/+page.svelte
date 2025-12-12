@@ -58,7 +58,7 @@
 				</div>
 			{:else}
 				<div class="space-y-4">
-					{#each schedules as schedule}
+					{#each schedules as schedule (schedule.id)}
 						<div
 							class="border-surface-300 hover:bg-surface-50 rounded-md border p-4 transition-colors"
 						>
