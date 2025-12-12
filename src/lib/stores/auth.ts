@@ -145,6 +145,16 @@ function setupTokenRefresh() {
 	});
 }
 
+// Combined auth store for convenience
+export const authStore = derived(
+	[accessToken, user, isAuthenticated],
+	([$accessToken, $user, $isAuthenticated]) => ({
+		accessToken: $accessToken,
+		user: $user,
+		isAuthenticated: $isAuthenticated
+	})
+);
+
 // Initialize auth state from localStorage on client
 if (browser) {
 	const storedToken = localStorage.getItem('accessToken');

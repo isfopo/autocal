@@ -71,6 +71,73 @@ app.get('/hello', (c) => {
 	});
 });
 
+/**
+ * Conversation Endpoints
+ */
+app.post('/conversation/start', jwtAuth, async (c) => {
+	try {
+		const user = c.get('user');
+		if (!user || typeof user.sub !== 'string') return c.json({ error: 'Unauthorized' }, 401);
+
+		const { conversationService } = await import('$lib/server/services/conversation');
+		const conversationState = await conversationService.startConversation(user.sub);
+
+		// Get the first question
+		const response = conversationService.getNextQuestion(conversationState);
+
+		return c.json({
+			conversationId: conversationState.id,
+			question: response.question?.text || null,
+			progress: response.progress,
+			isComplete: response.isComplete
+		});
+	} catch (error) {
+		console.error('Start conversation error:', error);
+		return c.json(
+			{ error: error instanceof Error ? error.message : 'Failed to start conversation' },
+			500
+		);
+	}
+});
+
+app.post('/conversation/continue', jwtAuth, async (c) => {
+	try {
+		const user = c.get('user');
+		if (!user || typeof user.sub !== 'string') return c.json({ error: 'Unauthorized' }, 401);
+
+		const { conversationId, answer, questionId } = await c.req.json();
+
+		if (!conversationId || !answer || !questionId) {
+			return c.json({ error: 'Missing required fields: conversationId, answer, questionId' }, 400);
+		}
+
+		const { conversationService } = await import('$lib/server/services/conversation');
+
+		// For now, create a mock conversation state since we don't have persistence yet
+		// TODO: Load from database
+		const mockState = await conversationService.startConversation(user.sub);
+		mockState.id = conversationId;
+
+		// Submit the answer
+		const updatedState = await conversationService.submitAnswer(mockState, questionId, answer);
+
+		// Get the next question
+		const response = conversationService.getNextQuestion(updatedState);
+
+		return c.json({
+			question: response.question?.text || null,
+			progress: response.progress,
+			isComplete: response.isComplete
+		});
+	} catch (error) {
+		console.error('Continue conversation error:', error);
+		return c.json(
+			{ error: error instanceof Error ? error.message : 'Failed to continue conversation' },
+			500
+		);
+	}
+});
+
 // Admin/Debug endpoints (protected)
 app.get('/admin/schedules', jwtAuth, async (c) => {
 	const { SchedulesService } = await import('$lib/server/services/schedules');
