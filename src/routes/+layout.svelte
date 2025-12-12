@@ -18,10 +18,27 @@
 
 			<div class="flex items-center space-x-4">
 				{#if $isAuthenticated}
-					<span class="text-surface-600">Authenticated</span>
 					<a
-						href="/admin/schedules"
-						class="bg-primary-600 hover:bg-primary-700 rounded-md px-3 py-1 text-sm text-white transition-colors"
+						href="/chat"
+						class="bg-primary-600 hover:bg-primary-700 inline-flex items-center gap-1 rounded-md px-3 py-1 text-sm text-white transition-colors"
+					>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 24 24"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 1H5C3.89 1 3 1.89 3 3V21C3 22.11 3.89 23 5 23H19C20.11 23 21 22.11 21 21V9M19 9H14V4L19 9Z"
+								fill="currentColor"
+							/>
+						</svg>
+						Start Chat
+					</a>
+					<a
+						href="/schedules"
+						class="bg-surface-600 hover:bg-surface-700 rounded-md px-3 py-1 text-sm text-white transition-colors"
 					>
 						My Schedules
 					</a>

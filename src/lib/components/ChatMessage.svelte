@@ -3,6 +3,8 @@
 		role: 'user' | 'assistant';
 		content: string;
 		timestamp: Date;
+		isStreaming?: boolean;
+		streamedContent?: string;
 	};
 </script>
 
@@ -43,7 +45,12 @@
 
 	<div class="message-content">
 		<div class="message-text">
-			{message.content}
+			{#if message.isStreaming}
+				<span class="streaming-text">{message.streamedContent || ''}</span>
+				<span class="cursor">|</span>
+			{:else}
+				{message.content}
+			{/if}
 		</div>
 		<div class="message-time">
 			{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -122,5 +129,28 @@
 
 	.message-user .message-time {
 		text-align: right;
+	}
+
+	/* Streaming animation */
+	.streaming-text {
+		display: inline;
+	}
+
+	.cursor {
+		display: inline-block;
+		animation: blink 1s infinite;
+		font-weight: bold;
+		color: var(--color-primary-500);
+	}
+
+	@keyframes blink {
+		0%,
+		50% {
+			opacity: 1;
+		}
+		51%,
+		100% {
+			opacity: 0;
+		}
 	}
 </style>

@@ -29,14 +29,14 @@ The application uses dynamic test accounts created during testing. There are **n
 
 From `src/lib/server/services/auth.test.ts`, the following test accounts are created:
 
-| Email | Password | Test Purpose |
-|-------|----------|--------------|
-| `test@example.com` | `StrongP@ssw0rd` | Basic registration test |
-| `dup@example.com` | `Password1` | Duplicate email prevention test |
-| `login@example.com` | `Pass123!` | Login functionality test |
-| `badpass@example.com` | `GoodPass1` | Invalid password test |
-| `refresh@example.com` | `PassRefresh1` | Token refresh test |
-| `logout@example.com` | `LogoutPass1` | Logout functionality test |
+| Email                 | Password         | Test Purpose                    |
+| --------------------- | ---------------- | ------------------------------- |
+| `test@example.com`    | `StrongP@ssw0rd` | Basic registration test         |
+| `dup@example.com`     | `Password1`      | Duplicate email prevention test |
+| `login@example.com`   | `Pass123!`       | Login functionality test        |
+| `badpass@example.com` | `GoodPass1`      | Invalid password test           |
+| `refresh@example.com` | `PassRefresh1`   | Token refresh test              |
+| `logout@example.com`  | `LogoutPass1`    | Logout functionality test       |
 
 ### LLM Provider Test Accounts
 
@@ -52,6 +52,7 @@ The LLM provider tests (`src/lib/server/llm/providers.test.ts`) are **skipped by
 Tests use a **local SQLite database** at `file:./var/sqlite/local.db`. The database is created automatically when running tests.
 
 **Important Notes:**
+
 - Test data is **not persistent** between test runs
 - Tests assume database migrations have been applied
 - Each test file resets the environment before running
@@ -68,6 +69,7 @@ JWT_REFRESH_SECRET="local-refresh-secret"
 ```
 
 For LLM testing, add:
+
 ```bash
 OPENAI_API_KEY="your-openai-key"
 GEMINI_API_KEY="your-gemini-key"
@@ -85,6 +87,7 @@ LLM_PROVIDER="openai"  # or "gemini"
 ### Test Setup
 
 Tests use:
+
 - **Vitest** as the test runner
 - **Node.js** environment (server-side testing)
 - **SQLite** for database testing
@@ -93,21 +96,25 @@ Tests use:
 ## Running Tests
 
 ### All Tests
+
 ```bash
 pnpm test
 ```
 
 ### Specific Test File
+
 ```bash
 pnpm test src/lib/server/services/auth.test.ts
 ```
 
 ### Watch Mode
+
 ```bash
 pnpm test:watch
 ```
 
 ### Coverage (if configured)
+
 ```bash
 pnpm test:coverage
 ```
@@ -119,6 +126,7 @@ pnpm test:coverage
 If you need persistent test accounts for manual testing:
 
 #### Via API
+
 ```bash
 curl -X POST http://localhost:5173/api/auth/register \
   -H "Content-Type: application/json" \
@@ -126,11 +134,13 @@ curl -X POST http://localhost:5173/api/auth/register \
 ```
 
 #### Via UI
+
 1. Start the development server: `pnpm dev`
 2. Go to `/register` and create an account
 3. Or use the login page at `/login`
 
 #### Programmatically
+
 ```typescript
 import { register } from '$lib/server/services/auth';
 await register('test@example.com', 'TestPassword123!');
@@ -166,15 +176,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { seedEnv, resetEnv } from '../config/env.test';
 
 describe('My Service', () => {
-  beforeEach(() => {
-    resetEnv();
-    seedEnv('local');
-  });
+	beforeEach(() => {
+		resetEnv();
+		seedEnv('local');
+	});
 
-  it('should do something correctly', async () => {
-    // Test implementation
-    expect(result).toBe(expected);
-  });
+	it('should do something correctly', async () => {
+		// Test implementation
+		expect(result).toBe(expected);
+	});
 });
 ```
 
@@ -209,6 +219,7 @@ Tests automatically set up their own environment. No additional setup required.
 ### Debug Mode
 
 Run tests with verbose output:
+
 ```bash
 pnpm test --reporter=verbose
 ```
@@ -216,6 +227,7 @@ pnpm test --reporter=verbose
 ### Database Reset
 
 To reset the test database:
+
 ```bash
 rm -f var/sqlite/local.db
 pnpm db:migrate
