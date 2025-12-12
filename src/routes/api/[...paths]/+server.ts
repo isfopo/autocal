@@ -12,8 +12,14 @@ const app = new Hono().basePath('/api');
 app.post('/auth/register', async (c) => {
 	try {
 		const { email, password } = await c.req.json();
-		const user = await register(email, password);
-		return c.json(user, 201);
+		await register(email, password);
+		const { accessToken, refreshToken } = await login(email, password);
+		const config = loadAppConfig();
+		c.header(
+			'Set-Cookie',
+			`${config.cookies.refreshTokenName}=${refreshToken}; HttpOnly; Path=/; SameSite=${config.cookies.sameSite};${config.cookies.secure ? ' Secure;' : ''}`
+		);
+		return c.json({ accessToken });
 	} catch (error) {
 		console.error('Register error:', error);
 		return c.json({ error: error instanceof Error ? error.message : 'Registration failed' }, 400);

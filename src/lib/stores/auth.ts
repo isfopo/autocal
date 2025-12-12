@@ -63,9 +63,11 @@ export const authActions = {
 			const error = await response.json();
 			throw new Error(error.error || 'Registration failed');
 		}
+		const { accessToken: token } = await response.json();
+		accessToken.set(token);
 
-		const user = await response.json();
-		return user;
+		// Store refresh token from cookie (handled by API)
+		return token;
 	},
 
 	async logout() {

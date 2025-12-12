@@ -34,8 +34,7 @@
 
 		try {
 			await authActions.register(email, password);
-			// After successful registration, redirect to login
-			goto('/login?message=Registration successful! Please log in.');
+			goto('/');
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Registration failed';
 		} finally {
