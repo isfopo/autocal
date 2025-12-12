@@ -92,52 +92,22 @@ app.post('/conversation/start', jwtAuth, async (c) => {
 			conversationId: context.conversationId,
 			message: response.message,
 			progress: response.progress,
-			isComplete: response.isComplete
-		});
-	} catch (error) {
-		console.error('Start conversation error:', error);
-		return c.json(
-			{ error: error instanceof Error ? error.message : 'Failed to start conversation' },
-			500
-		);
-	}
-});
-
-app.post('/conversation/continue', jwtAuth, async (c) => {
-	try {
-		const user = c.get('user');
-		if (!user || typeof user.sub !== 'string') return c.json({ error: 'Unauthorized' }, 401);
-
-		const { conversationId, answer } = await c.req.json();
-
-		if (!conversationId || !answer) {
-			return c.json({ error: 'Missing required fields: conversationId, answer' }, 400);
-		}
-
-		const { conversationalEngine } = await import('$lib/server/services/conversational-engine');
-
-		// Load existing conversation context
-		let context = await conversationalEngine.loadConversation(conversationId);
-		if (!context) {
-			// Create new context if not found
-			context = await conversationalEngine.startConversation(user.sub);
-		}
-
-		// Process the user response
-		const { response } = await conversationalEngine.processUserResponse(context, answer);
-
-		return c.json({
-			message: response.message,
-			progress: response.progress,
 			isComplete: response.isComplete,
 			extractedData: response.extractedData
 		});
 	} catch (error) {
-		console.error('Continue conversation error:', error);
-		return c.json(
-			{ error: error instanceof Error ? error.message : 'Failed to continue conversation' },
-			500
-		);
+		console.error('Start conversation error:', error);
+		const errorMessage = error instanceof Error ? error.message : 'Failed to start conversation';
+
+		// Provide specific error messages for common issues
+		if (errorMessage === 'User not found') {
+			return c.json(
+				{ error: 'Your account could not be found. Please try logging out and logging back in.' },
+				401
+			);
+		}
+
+		return c.json({ error: errorMessage }, 500);
 	}
 });
 

@@ -53,9 +53,31 @@ export class ConversationalEngine {
 	private qaRepo = new QuestionsAnswersRepository();
 
 	/**
+	 * Validate that a user exists in the database
+	 */
+	private async validateUserExists(userId: string): Promise<void> {
+		const { db } = await import('../db/sqlite');
+		const { users } = await import('../db/schema');
+		const { eq } = await import('drizzle-orm');
+
+		const [user] = await db()
+			.select()
+			.from(users)
+			.where(eq(users.id, userId))
+			.limit(1);
+
+		if (!user) {
+			throw new Error('User not found');
+		}
+	}
+
+	/**
 	 * Start a new conversational session
 	 */
 	async startConversation(userId: string, scheduleId?: string): Promise<ConversationContext> {
+		// Validate that the user exists
+		await this.validateUserExists(userId);
+
 		// Create or get schedule
 		let schedule;
 		if (scheduleId) {
