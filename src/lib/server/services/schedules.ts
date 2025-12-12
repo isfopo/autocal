@@ -4,12 +4,6 @@ import {
 	QuestionsAnswersRepository,
 	EventsRepository
 } from '../repositories/index';
-import type { InferInsertModel } from 'drizzle-orm';
-import { schedules, scheduleSessions, questionsAnswers } from '../db/schema';
-
-type ScheduleInsert = InferInsertModel<typeof schedules>;
-type ScheduleSessionInsert = InferInsertModel<typeof scheduleSessions>;
-type QuestionAnswerInsert = InferInsertModel<typeof questionsAnswers>;
 
 export class SchedulesService {
 	private schedulesRepo = new SchedulesRepository();

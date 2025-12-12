@@ -1,4 +1,3 @@
-import argon2 from 'argon2';
 import { randomUUID } from 'crypto';
 import { SignJWT } from 'jose';
 import { TextEncoder } from 'util';

@@ -19,11 +19,26 @@ export type CookieConfig = {
 	path: string;
 };
 
+export type LLMConfig = {
+	provider: 'openai' | 'gemini';
+	openai?: {
+		apiKey: string;
+		model: string;
+	};
+	gemini?: {
+		apiKey: string;
+		model: string;
+	};
+	temperature: number;
+	maxTokens: number;
+};
+
 export type AppConfig = {
 	environment: AppEnvironment;
 	database: DatabaseConfig;
 	jwt: JwtConfig;
 	cookies: CookieConfig;
+	llm: LLMConfig;
 };
 
 // Determine whether the provided APP_ENV token matches a supported environment.
@@ -60,14 +75,14 @@ function readEnvValue(
 		return candidate;
 	}
 
-	if (options.fallback !== undefined) {
-		return options.fallback;
-	}
-
 	if (options.required) {
 		throw new Error(
 			`${toEnvKey(baseKey, environment)} must be defined for the ${environment} environment`
 		);
+	}
+
+	if (options.fallback !== undefined) {
+		return options.fallback;
 	}
 
 	return undefined;
@@ -110,6 +125,47 @@ export const loadAppConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig =
 	const secureCookies = environment !== 'local';
 	const sameSite: CookieConfig['sameSite'] = secureCookies ? 'none' : 'lax';
 
+	// LLM Configuration
+	const llmProvider = readEnvValue(env, 'LLM_PROVIDER', environment, {
+		fallback: 'openai'
+	}) as 'openai' | 'gemini';
+
+	const temperature = readNumber(env.LLM_TEMPERATURE, 0.7);
+	const maxTokens = readNumber(env.LLM_MAX_TOKENS, 1000);
+
+	const llmConfig: LLMConfig = {
+		provider: llmProvider,
+		temperature,
+		maxTokens
+	};
+
+	// Provider-specific configuration
+	if (llmProvider === 'openai') {
+		const openaiApiKey = readEnvValue(env, 'OPENAI_API_KEY', environment, {
+			required: environment !== 'local',
+			fallback: 'local-openai-key'
+		})!;
+		const openaiModel = readEnvValue(env, 'OPENAI_MODEL', environment, {
+			fallback: 'gpt-4'
+		})!;
+		llmConfig.openai = {
+			apiKey: openaiApiKey,
+			model: openaiModel
+		};
+	} else if (llmProvider === 'gemini') {
+		const geminiApiKey = readEnvValue(env, 'GEMINI_API_KEY', environment, {
+			required: environment !== 'local',
+			fallback: 'local-gemini-key'
+		})!;
+		const geminiModel = readEnvValue(env, 'GEMINI_MODEL', environment, {
+			fallback: 'gemini-pro'
+		})!;
+		llmConfig.gemini = {
+			apiKey: geminiApiKey,
+			model: geminiModel
+		};
+	}
+
 	return {
 		environment,
 		database: {
@@ -127,6 +183,7 @@ export const loadAppConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig =
 			secure: secureCookies,
 			sameSite,
 			path: '/'
-		}
+		},
+		llm: llmConfig
 	};
 };

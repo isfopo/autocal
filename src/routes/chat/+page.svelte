@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+
 	import { onMount } from 'svelte';
 	import { authStore } from '$lib/stores/auth';
 	import ProgressBar from '$lib/components/ProgressBar.svelte';

@@ -35,13 +35,22 @@ export const resetEnv = () => {
 };
 
 export const seedEnv = (environment: AppEnvironment) => {
-	setEnv({
+	const baseEnv: Partial<NodeJS.ProcessEnv> = {
 		APP_ENV: environment,
 		[`DATABASE_URL_${environment.toUpperCase()}`]: `file:./var/sqlite/${environment}.db`,
 		[`JWT_ACCESS_SECRET_${environment.toUpperCase()}`]: `${environment}-access-secret`,
 		[`JWT_REFRESH_SECRET_${environment.toUpperCase()}`]: `${environment}-refresh-secret`,
 		REFRESH_TOKEN_COOKIE_NAME: 'autocal_refresh'
-	});
+	};
+
+	// Add LLM configuration for non-local environments
+	if (environment !== 'local') {
+		baseEnv[`OPENAI_API_KEY_${environment.toUpperCase()}`] = `${environment}-openai-key`;
+		baseEnv[`GEMINI_API_KEY_${environment.toUpperCase()}`] = `${environment}-gemini-key`;
+		baseEnv.LLM_PROVIDER = 'openai';
+	}
+
+	setEnv(baseEnv);
 };
 
 beforeEach(() => {
