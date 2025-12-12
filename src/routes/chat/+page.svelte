@@ -51,8 +51,10 @@
 
 	// Subscribe to auth store
 	let userId = '';
+	let getAuthHeaders: () => Record<string, string>;
 	authStore.subscribe((state) => {
 		userId = state.user?.id || '';
+		getAuthHeaders = state.getAuthHeaders;
 		if (!state.isAuthenticated && typeof window !== 'undefined') {
 			goto('/login');
 		}
@@ -65,7 +67,10 @@
 			// Start new conversation
 			const response = await fetch('/api/conversation/start', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: {
+					'Content-Type': 'application/json',
+					...getAuthHeaders()
+				},
 				body: JSON.stringify({ userId })
 			});
 
@@ -126,7 +131,10 @@
 			// Submit answer to API
 			const response = await fetch('/api/conversation/continue', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: {
+					'Content-Type': 'application/json',
+					...getAuthHeaders()
+				},
 				body: JSON.stringify({
 					conversationId,
 					answer

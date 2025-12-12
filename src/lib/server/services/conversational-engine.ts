@@ -64,7 +64,8 @@ export class ConversationalEngine {
 				throw new Error('Schedule not found or access denied');
 			}
 		} else {
-			schedule = await this.schedulesService.createSchedule(userId, 'New Schedule', {});
+			// Create schedule without initial session (we'll create it below)
+			schedule = await this.schedulesService.createScheduleWithoutSession(userId, 'New Schedule');
 		}
 
 		// Create schedule session
@@ -94,7 +95,10 @@ export class ConversationalEngine {
 	async processUserResponse(
 		context: ConversationContext,
 		userMessage: string
-	): Promise<{ response: ConversationResponse; updatedContext: ConversationContext }> {
+	): Promise<{
+		response: ConversationResponse;
+		updatedContext: ConversationContext;
+	}> {
 		const now = new Date();
 
 		// Add user message to history
@@ -120,7 +124,7 @@ export class ConversationalEngine {
 			scheduleSessionId: context.conversationId,
 			question: context.currentTopic,
 			answer: userMessage,
-			topicTags: [context.currentTopic],
+			topicTags: undefined,
 			confidence: analysis.confidence
 		});
 

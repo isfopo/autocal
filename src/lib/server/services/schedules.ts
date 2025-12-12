@@ -21,6 +21,14 @@ export class SchedulesService {
 		return schedule;
 	}
 
+	async createScheduleWithoutSession(
+		userId: string,
+		title?: string,
+		preferences?: Record<string, unknown>
+	) {
+		return this.schedulesRepo.create({ userId, title, preferences });
+	}
+
 	/**
 	 * Get schedules for a user
 	 */

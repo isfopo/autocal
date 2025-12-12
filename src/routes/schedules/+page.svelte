@@ -1,11 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { isAuthenticated } from '$lib/stores/auth';
+	import { isAuthenticated, authStore } from '$lib/stores/auth';
 
 	let schedules = $state([] as any[]);
 	let loading = $state(true);
 	let error = $state('');
+	let getAuthHeaders: () => Record<string, string>;
+
+	// Subscribe to auth store
+	authStore.subscribe((state) => {
+		getAuthHeaders = state.getAuthHeaders;
+	});
 
 	// Redirect to login if not authenticated
 	$effect(() => {
@@ -18,7 +24,9 @@
 		if (!$isAuthenticated) return;
 
 		try {
-			const response = await fetch('/api/admin/schedules');
+			const response = await fetch('/api/admin/schedules', {
+				headers: getAuthHeaders()
+			});
 			if (response.ok) {
 				schedules = await response.json();
 			} else {

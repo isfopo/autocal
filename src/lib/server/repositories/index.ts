@@ -20,7 +20,7 @@ export class SchedulesRepository {
 			.values({
 				userId: data.userId,
 				title: data.title,
-				preferences: data.preferences
+				preferences: data.preferences || null
 			})
 			.returning();
 		return schedule;
@@ -104,7 +104,7 @@ export class QuestionsAnswersRepository {
 				question: data.question,
 				answer: data.answer,
 				topicTags: data.topicTags,
-				confidence: data.confidence
+				confidence: data.confidence ? data.confidence.toString() : null
 			})
 			.returning();
 		return qa;

@@ -34,7 +34,7 @@
 								fill="currentColor"
 							/>
 						</svg>
-						Start Chat
+						New Schedule
 					</a>
 					<a
 						href="/schedules"

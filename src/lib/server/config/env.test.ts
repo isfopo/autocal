@@ -47,7 +47,10 @@ export const seedEnv = (environment: AppEnvironment) => {
 	if (environment !== 'local') {
 		baseEnv[`OPENAI_API_KEY_${environment.toUpperCase()}`] = `${environment}-openai-key`;
 		baseEnv[`GEMINI_API_KEY_${environment.toUpperCase()}`] = `${environment}-gemini-key`;
-		baseEnv.LLM_PROVIDER = 'openai';
+		// Only set default LLM_PROVIDER if not already set in environment
+		if (!process.env.LLM_PROVIDER) {
+			baseEnv.LLM_PROVIDER = 'openai';
+		}
 	}
 
 	setEnv(baseEnv);

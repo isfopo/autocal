@@ -30,6 +30,19 @@ export const user = derived(accessToken, ($accessToken) => {
 export const isAuthenticated = derived(accessToken, ($accessToken) => !!$accessToken);
 
 /**
+ * Get authentication headers for API requests
+ */
+export function getAuthHeaders(): Record<string, string> {
+	const token = localStorage.getItem('accessToken');
+	if (!token) {
+		return {};
+	}
+	return {
+		Authorization: `Bearer ${token}`
+	};
+}
+
+/**
  * Authentication actions
  */
 export const authActions = {
@@ -72,7 +85,10 @@ export const authActions = {
 
 	async logout() {
 		try {
-			await fetch('/api/auth/logout', { method: 'POST' });
+			await fetch('/api/auth/logout', {
+				method: 'POST',
+				headers: getAuthHeaders()
+			});
 		} catch (error) {
 			console.warn('Logout API call failed:', error);
 		}
@@ -82,7 +98,10 @@ export const authActions = {
 
 	async refreshToken() {
 		try {
-			const response = await fetch('/api/auth/refresh', { method: 'POST' });
+			const response = await fetch('/api/auth/refresh', {
+				method: 'POST',
+				headers: getAuthHeaders()
+			});
 
 			if (!response.ok) {
 				throw new Error('Token refresh failed');
@@ -151,7 +170,8 @@ export const authStore = derived(
 	([$accessToken, $user, $isAuthenticated]) => ({
 		accessToken: $accessToken,
 		user: $user,
-		isAuthenticated: $isAuthenticated
+		isAuthenticated: $isAuthenticated,
+		getAuthHeaders
 	})
 );
 
