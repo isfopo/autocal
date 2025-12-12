@@ -163,6 +163,11 @@ app.get('/admin/schedules/:id/qa', jwtAuth, async (c) => {
 	return c.json(qa);
 });
 
+// Handle Chrome DevTools requests
+app.get('/.well-known/appspecific/com.chrome.devtools.json', (c) => {
+	return c.json({ error: 'Not found' }, 404);
+});
+
 // Protected wildcard endpoint
 app.get('/:wild', jwtAuth, (c) => {
 	const wild = c.req.param('wild');
