@@ -1,7 +1,7 @@
 # AGENTS GUIDE
 
 1. **Install**: `pnpm install` (pnpm v10).
-2. **Dev server**: `pnpm run dev` (Vite/SvelteKit).
+2. **Dev server**: `pnpm run dev:workers` (Cloudflare Workers with D1).
 3. **Build**: `pnpm run build`; preview via `pnpm run preview`.
 4. **Static checks**: `pnpm run lint` (Prettier+ESLint) and `pnpm run check` (svelte-check).
 5. **Single file check**: `pnpm exec svelte-check path/to/file.svelte`; no unit tests defined yet.

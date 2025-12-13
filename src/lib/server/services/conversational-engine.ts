@@ -10,6 +10,7 @@ import { getApplicationLLMService } from './llm';
 import { SchedulesService } from './schedules';
 import { ScheduleSessionsRepository, QuestionsAnswersRepository } from '../repositories/index';
 import type { LLMMessage } from '../llm/types';
+import type { D1Database } from '@cloudflare/workers-types';
 
 export interface ConversationContext {
 	conversationId: string;
@@ -47,24 +48,34 @@ export interface UserResponseAnalysis {
 }
 
 export class ConversationalEngine {
-	private llmService = getApplicationLLMService();
-	private schedulesService = new SchedulesService();
-	private sessionsRepo = new ScheduleSessionsRepository();
-	private qaRepo = new QuestionsAnswersRepository();
+	constructor(private d1Db: D1Database) {}
+
+	private get llmService() {
+		return getApplicationLLMService();
+	}
+
+	private get schedulesService() {
+		return new SchedulesService(this.d1Db);
+	}
+
+	private get sessionsRepo() {
+		return new ScheduleSessionsRepository(this.d1Db);
+	}
+
+	private get qaRepo() {
+		return new QuestionsAnswersRepository(this.d1Db);
+	}
 
 	/**
 	 * Validate that a user exists in the database
 	 */
 	private async validateUserExists(userId: string): Promise<void> {
-		const { db } = await import('../db/sqlite');
+		const { createD1Db } = await import('../db');
 		const { users } = await import('../db/schema');
 		const { eq } = await import('drizzle-orm');
 
-		const [user] = await db()
-			.select()
-			.from(users)
-			.where(eq(users.id, userId))
-			.limit(1);
+		const db = createD1Db(this.d1Db);
+		const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
 
 		if (!user) {
 			throw new Error('User not found');
@@ -167,7 +178,7 @@ export class ConversationalEngine {
 			};
 
 			// Mark session as complete
-			await this.sessionsRepo.updateStage(context.conversationId, 'generating');
+			await this.sessionsRepo.update(context.conversationId, { currentStage: 'generating' });
 			if (context.scheduleId) {
 				await this.schedulesService.updateScheduleStatus(context.scheduleId, 'generating');
 			}
@@ -430,7 +441,7 @@ If this topic seems complete, naturally transition to the next logical topic.`;
 		if (!session) return null;
 
 		// Load Q&A pairs
-		const qaPairs = await this.qaRepo.findBySessionId(conversationId);
+		const qaPairs = await this.qaRepo.findByScheduleSessionId(conversationId);
 
 		// Reconstruct extracted info from Q&A
 		const extractedInfo: Record<string, any> = {};
@@ -471,4 +482,6 @@ If this topic seems complete, naturally transition to the next logical topic.`;
 }
 
 // Export singleton instance
-export const conversationalEngine = new ConversationalEngine();
+export function createConversationalEngine(d1Db: D1Database) {
+	return new ConversationalEngine(d1Db);
+}

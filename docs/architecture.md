@@ -36,7 +36,7 @@ The system is an intelligent scheduling assistant that:
 
 ### 2.4 Data Layer
 
-- **SQLite (via Prisma/Drizzle):** Users, schedules, conversation history, event metadata.
+- **Cloudflare D1 (via Drizzle):** Users, schedules, conversation history, event metadata in all environments.
 - **MongoDB:** `calendar_documents` collection storing final ICS text, versioning, timestamps.
 - **Redis (optional):** Short-lived conversation cache, rate limits, queued job coordination.
 

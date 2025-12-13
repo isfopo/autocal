@@ -154,25 +154,29 @@ export class LLMService {
 	}
 }
 
-// Export singleton factory for convenience
-let globalLLMService: LLMService | null = null;
-
 /**
- * Get or create global LLM service instance
+ * Create a new LLM service instance with the provided configuration
+ * No longer using singleton to ensure fresh environment config
  */
-export function getLLMService(config?: LLMConfig): LLMService {
-	if (!globalLLMService) {
-		if (!config) {
-			throw new Error('LLM service not initialized. Provide config for first call.');
-		}
-		globalLLMService = new LLMService(config);
-	}
-	return globalLLMService;
+export function createLLMService(config: LLMConfig): LLMService {
+	return new LLMService(config);
 }
 
 /**
- * Initialize global LLM service
+ * Get LLM service instance (legacy function for backward compatibility)
+ * @deprecated Use createLLMService instead for fresh configuration
  */
-export function initializeLLMService(config: LLMConfig): void {
-	globalLLMService = new LLMService(config);
+export function getLLMService(config?: LLMConfig): LLMService {
+	if (!config) {
+		throw new Error('LLM service configuration required. Use createLLMService(config) instead.');
+	}
+	return new LLMService(config);
+}
+
+/**
+ * Initialize LLM service (legacy function for backward compatibility)
+ * @deprecated Use createLLMService instead
+ */
+export function initializeLLMService(config: LLMConfig): LLMService {
+	return new LLMService(config);
 }

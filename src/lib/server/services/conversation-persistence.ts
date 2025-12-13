@@ -6,6 +6,7 @@
  */
 
 import { ScheduleSessionsRepository, QuestionsAnswersRepository } from '../repositories/index';
+import type { D1Database } from '@cloudflare/workers-types';
 import type { ConversationContext } from './conversational-engine';
 
 export interface PersistedConversationContext {
@@ -28,8 +29,15 @@ export interface PersistedConversationContext {
 }
 
 export class ConversationPersistenceService {
-	private sessionsRepo = new ScheduleSessionsRepository();
-	private qaRepo = new QuestionsAnswersRepository();
+	constructor(private d1Db: D1Database) {}
+
+	private get sessionsRepo() {
+		return new ScheduleSessionsRepository(this.d1Db);
+	}
+
+	private get qaRepo() {
+		return new QuestionsAnswersRepository(this.d1Db);
+	}
 
 	/**
 	 * Save conversation context to database
@@ -60,7 +68,7 @@ export class ConversationPersistenceService {
 		if (!session) return null;
 
 		// Load Q&A history
-		const qaPairs = await this.qaRepo.findBySessionId(conversationId);
+		const qaPairs = await this.qaRepo.findByScheduleSessionId(conversationId);
 
 		// Reconstruct conversation history from Q&A pairs
 		const conversationHistory: PersistedConversationContext['conversationHistory'] = [];
@@ -87,7 +95,7 @@ export class ConversationPersistenceService {
 		let userId = '';
 		if (session.scheduleId) {
 			const { SchedulesService } = await import('./schedules');
-			const schedulesService = new SchedulesService();
+			const schedulesService = new SchedulesService(this.d1Db);
 			const schedule = await schedulesService.getSchedule(session.scheduleId);
 			if (schedule) {
 				scheduleId = schedule.id;
@@ -122,9 +130,11 @@ export class ConversationPersistenceService {
 	 * Mark conversation as complete
 	 */
 	async markComplete(conversationId: string): Promise<void> {
-		await this.sessionsRepo.updateStage(conversationId, 'generating');
+		await this.sessionsRepo.update(conversationId, { currentStage: 'generating' });
 	}
 }
 
-// Export singleton instance
-export const conversationPersistenceService = new ConversationPersistenceService();
+// Export factory function
+export function createConversationPersistenceService(d1Db: D1Database) {
+	return new ConversationPersistenceService(d1Db);
+}

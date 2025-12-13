@@ -4,12 +4,26 @@ import {
 	QuestionsAnswersRepository,
 	EventsRepository
 } from '../repositories/index';
+import type { D1Database } from '@cloudflare/workers-types';
 
 export class SchedulesService {
-	private schedulesRepo = new SchedulesRepository();
-	private sessionsRepo = new ScheduleSessionsRepository();
-	private qaRepo = new QuestionsAnswersRepository();
-	private eventsRepo = new EventsRepository();
+	constructor(private d1Db: D1Database) {}
+
+	private get schedulesRepo() {
+		return new SchedulesRepository(this.d1Db);
+	}
+
+	private get sessionsRepo() {
+		return new ScheduleSessionsRepository(this.d1Db);
+	}
+
+	private get qaRepo() {
+		return new QuestionsAnswersRepository(this.d1Db);
+	}
+
+	private get eventsRepo() {
+		return new EventsRepository(this.d1Db);
+	}
 
 	/**
 	 * Create a new schedule for a user
@@ -81,7 +95,7 @@ export class SchedulesService {
 		const sessions = await this.sessionsRepo.findByScheduleId(scheduleId);
 		if (sessions.length === 0) return [];
 
-		const qaPromises = sessions.map((session) => this.qaRepo.findBySessionId(session.id));
+		const qaPromises = sessions.map((session) => this.qaRepo.findByScheduleSessionId(session.id));
 		const qaArrays = await Promise.all(qaPromises);
 		return qaArrays.flat();
 	}

@@ -1,33 +1,91 @@
-# SvelteKit + Hono Starter
+# AutoCal - Intelligent Scheduling Assistant
 
-This is a [Hono](https://hono.dev/) + [SvelteKit](https://svelte.dev/docs/kit/introduction/) starter inspired by Vercel's [Hono + Next.js Starter](https://github.com/vercel/hono-nextjs).
+AutoCal is an AI-powered scheduling assistant built with [SvelteKit](https://svelte.dev/docs/kit/introduction/), [Hono](https://hono.dev/), and [Cloudflare Workers](https://workers.cloudflare.com/). It uses conversational AI to create personalized schedules based on your goals, constraints, routines, and habits.
 
-## Demo
+## Features
 
-https://hono-sveltekit.vercel.app/
-
-## Deploy Your Own
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmwilliams1188%2Fhono-sveltekit)
+- **Conversational AI**: Natural language chat interface powered by Gemini AI
+- **Personalized Schedules**: AI-generated calendars tailored to your lifestyle
+- **Cloudflare D1 Database**: Scalable SQLite-compatible database
+- **JWT Authentication**: Secure user management with refresh tokens
+- **ICS Calendar Export**: Subscribe to your schedules in any calendar app
+- **Responsive UI**: Built with Tailwind CSS and Skeleton UI
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- pnpm v10
+- Cloudflare account (for D1 and deployment)
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone <repository-url>
+   cd autocal
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   pnpm install
+   ```
+
+3. Set up environment variables:
+   ```bash
+   cp .env.example .env.local
+   # Edit .env.local with your API keys
+   ```
+
+### Development
+
+Run the development server with D1 (requires D1 setup):
 
 ```bash
-npm run dev
-# or
-pnpm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-# or
-pnpm run dev -- --open
+pnpm run dev:workers
 ```
 
 Open [http://localhost:5173](http://localhost:5173) with your browser to see the result.
 
-You can start editing the API by modifying `src/routes/api/[...paths]/+server.ts` and learn more by taking a look to the [API documentation](https://hono.dev/api/hono).
+### Database Setup
+
+1. Authenticate with Cloudflare:
+
+   ```bash
+   wrangler auth login
+   ```
+
+2. Create D1 database:
+
+   ```bash
+   wrangler d1 create autocal-db
+   ```
+
+3. Update `wrangler.toml` with the database ID
+
+4. Push schema:
+   ```bash
+   wrangler d1 migrations apply autocal-db
+   ```
+
+### Deployment
+
+Deploy to Cloudflare Workers:
+
+```bash
+pnpm run deploy:workers
+```
+
+Set production secrets:
+
+```bash
+wrangler secret put GEMINI_API_KEY
+wrangler secret put JWT_ACCESS_SECRET
+wrangler secret put JWT_REFRESH_SECRET
+```
 
 ## Learn More
 

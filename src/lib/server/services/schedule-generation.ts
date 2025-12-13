@@ -8,6 +8,7 @@
 import { getApplicationLLMService } from './llm';
 import { SchedulesService } from './schedules';
 import { ConversationService } from './conversation';
+import type { D1Database } from '@cloudflare/workers-types';
 
 export interface ScheduleGenerationOptions {
 	userId: string;
@@ -34,9 +35,19 @@ export interface GeneratedSchedule {
 }
 
 export class ScheduleGenerationService {
-	private llmService = getApplicationLLMService();
-	private schedulesService = new SchedulesService();
-	private conversationService = new ConversationService();
+	constructor(private d1Db: D1Database) {}
+
+	private get llmService() {
+		return getApplicationLLMService();
+	}
+
+	private get schedulesService() {
+		return new SchedulesService(this.d1Db);
+	}
+
+	private get conversationService() {
+		return new ConversationService(this.d1Db);
+	}
 
 	/**
 	 * Generate a schedule from conversation data
@@ -136,7 +147,7 @@ export class ScheduleGenerationService {
 			}
 
 			// Ensure events have required fields and proper ISO timestamps
-			const validatedEvents = parsed.events.map((event, index: number) => {
+			const validatedEvents = parsed.events.map((event: any, index: number) => {
 				if (!event.title || !event.startTime || !event.endTime) {
 					throw new Error(`Event ${index} missing required fields`);
 				}
@@ -198,5 +209,7 @@ export class ScheduleGenerationService {
 	}
 }
 
-// Export singleton instance
-export const scheduleGenerationService = new ScheduleGenerationService();
+// Export factory function
+export function createScheduleGenerationService(d1Db: D1Database) {
+	return new ScheduleGenerationService(d1Db);
+}

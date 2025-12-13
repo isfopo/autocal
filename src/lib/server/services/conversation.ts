@@ -16,6 +16,7 @@ import {
 } from './question-taxonomy.js';
 import { SchedulesService } from './schedules.js';
 import { ScheduleSessionsRepository, QuestionsAnswersRepository } from '../repositories/index.js';
+import type { D1Database } from '@cloudflare/workers-types';
 
 export interface ConversationState {
 	id: string;
@@ -37,9 +38,19 @@ export interface ConversationResponse {
 }
 
 export class ConversationService {
-	private schedulesService = new SchedulesService();
-	private sessionsRepo = new ScheduleSessionsRepository();
-	private qaRepo = new QuestionsAnswersRepository();
+	constructor(private d1Db: D1Database) {}
+
+	private get schedulesService() {
+		return new SchedulesService(this.d1Db);
+	}
+
+	private get sessionsRepo() {
+		return new ScheduleSessionsRepository(this.d1Db);
+	}
+
+	private get qaRepo() {
+		return new QuestionsAnswersRepository(this.d1Db);
+	}
 
 	/**
 	 * Start a new conversation for a user
@@ -162,7 +173,7 @@ export class ConversationService {
 
 		// Update session stage if complete
 		if (newIsComplete) {
-			await this.sessionsRepo.updateStage(state.id, 'generating');
+			await this.sessionsRepo.update(state.id, { currentStage: 'generating' });
 			await this.schedulesService.updateScheduleStatus(state.scheduleId!, 'generating');
 		}
 
@@ -184,7 +195,7 @@ export class ConversationService {
 		if (!session) return null;
 
 		// Load Q&A pairs
-		const qaPairs = await this.qaRepo.findBySessionId(conversationId);
+		const qaPairs = await this.qaRepo.findByScheduleSessionId(conversationId);
 
 		// Reconstruct state from database
 		const askedQuestions = new Set<string>();
@@ -223,7 +234,7 @@ export class ConversationService {
 	 * Get all conversation data for schedule generation
 	 */
 	async getConversationData(conversationId: string): Promise<Record<string, any>> {
-		const qaPairs = await this.qaRepo.findBySessionId(conversationId);
+		const qaPairs = await this.qaRepo.findByScheduleSessionId(conversationId);
 		const data: Record<string, any> = {};
 
 		for (const qa of qaPairs) {
@@ -271,5 +282,7 @@ export class ConversationService {
 	}
 }
 
-// Export singleton instance
-export const conversationService = new ConversationService();
+// Export factory function
+export function createConversationService(d1Db: D1Database) {
+	return new ConversationService(d1Db);
+}

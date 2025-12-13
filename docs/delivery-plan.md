@@ -56,9 +56,11 @@
 - Implement audit logging and abuse detection.
 - Harden input validation and secrets management.
 
-### Epic 10 – Deployment & DevOps
+### Epic 10 – Deployment & DevOps ✅
 
-- Infrastructure setup (Docker Compose / IaC scripts).
+- Infrastructure setup (Cloudflare Workers + D1).
 - CI pipeline for lint/test/build/migrations.
 - Staging environment with seed data.
-- Backup/restore procedures for SQLite + MongoDB.
+- Backup/restore procedures for D1.
+- Migrated from Vercel to Cloudflare Workers adapter.
+- Updated database from SQLite to D1 for production.

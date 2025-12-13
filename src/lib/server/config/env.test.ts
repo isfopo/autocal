@@ -6,9 +6,6 @@ import { loadAppConfig } from './env';
 const ORIGINAL_ENV = { ...process.env };
 const ENV_KEYS_TO_CLEAR = [
 	'APP_ENV',
-	'DATABASE_URL_LOCAL',
-	'DATABASE_URL_STAGING',
-	'DATABASE_URL_PRODUCTION',
 	'JWT_ACCESS_SECRET_LOCAL',
 	'JWT_REFRESH_SECRET_LOCAL',
 	'JWT_ACCESS_SECRET_STAGING',
@@ -37,7 +34,6 @@ export const resetEnv = () => {
 export const seedEnv = (environment: AppEnvironment) => {
 	const baseEnv: Partial<NodeJS.ProcessEnv> = {
 		APP_ENV: environment,
-		[`DATABASE_URL_${environment.toUpperCase()}`]: `file:./var/sqlite/${environment}.db`,
 		[`JWT_ACCESS_SECRET_${environment.toUpperCase()}`]: `${environment}-access-secret`,
 		[`JWT_REFRESH_SECRET_${environment.toUpperCase()}`]: `${environment}-refresh-secret`,
 		REFRESH_TOKEN_COOKIE_NAME: 'autocal_refresh'
@@ -71,7 +67,6 @@ describe('loadAppConfig', () => {
 		const config = loadAppConfig();
 
 		expect(config.environment).toBe('local');
-		expect(config.database.url).toBe('file:./var/sqlite/local.db');
 		expect(config.jwt.accessSecret).toBe('local-access-secret');
 		expect(config.jwt.refreshSecret).toBe('local-refresh-secret');
 		expect(config.jwt.accessTokenTtlSeconds).toBeGreaterThan(0);
@@ -86,7 +81,6 @@ describe('loadAppConfig', () => {
 		const config = loadAppConfig();
 
 		expect(config.environment).toBe('staging');
-		expect(config.database.url).toBe('file:./var/sqlite/staging.db');
 		expect(config.cookies.secure).toBe(true);
 		expect(config.jwt.accessSecret).toBe('staging-access-secret');
 		expect(config.jwt.refreshSecret).toBe('staging-refresh-secret');
@@ -99,13 +93,11 @@ describe('loadAppConfig', () => {
 		const config = loadAppConfig();
 
 		expect(config.environment).toBe('local');
-		expect(config.database.url).toBe('file:./var/sqlite/local.db');
 	});
 
 	it('throws a descriptive error when a required secret is missing', () => {
 		setEnv({
 			APP_ENV: 'production',
-			DATABASE_URL_PRODUCTION: 'file:./var/sqlite/production.db',
 			JWT_ACCESS_SECRET_PRODUCTION: 'production-access-secret'
 		});
 

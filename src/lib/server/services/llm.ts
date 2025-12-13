@@ -6,7 +6,7 @@
  */
 
 import { loadAppConfig } from '../config/env';
-import { LLMService as BaseLLMService, type LLMConfig } from '../llm/index';
+import { createLLMService, type LLMService, type LLMConfig } from '../llm/index';
 import type { LLMMessage, LLMProviderConfig } from '../llm/types';
 import { createScheduleGenerationPrompt } from '../llm/prompts';
 
@@ -17,7 +17,7 @@ import { createScheduleGenerationPrompt } from '../llm/prompts';
  * high-level methods for schedule generation and conversation processing.
  */
 export class ApplicationLLMService {
-	private llmService: BaseLLMService;
+	private llmService: LLMService;
 
 	constructor(config?: LLMConfig) {
 		const appConfig = loadAppConfig();
@@ -29,7 +29,7 @@ export class ApplicationLLMService {
 			defaultMaxTokens: appConfig.llm.maxTokens
 		};
 
-		this.llmService = new BaseLLMService(llmConfig);
+		this.llmService = createLLMService(llmConfig);
 	}
 
 	/**
@@ -151,27 +151,26 @@ export class ApplicationLLMService {
 	/**
 	 * Low-level access to the underlying LLM service for advanced use cases
 	 */
-	getLLMService(): BaseLLMService {
+	getLLMService(): LLMService {
 		return this.llmService;
 	}
 }
 
-// Export singleton instance
-let applicationLLMService: ApplicationLLMService | null = null;
+// Note: No longer using singleton to ensure fresh environment config
 
 /**
  * Get or create the application LLM service singleton
  */
 export function getApplicationLLMService(): ApplicationLLMService {
-	if (!applicationLLMService) {
-		applicationLLMService = new ApplicationLLMService();
-	}
-	return applicationLLMService;
+	// Always create a new instance to ensure fresh configuration
+	// This prevents caching of environment variables
+	return new ApplicationLLMService();
 }
 
 /**
- * Initialize the application LLM service with custom configuration
+ * Create an application LLM service with custom configuration
+ * @deprecated Use getApplicationLLMService() instead for automatic config loading
  */
-export function initializeApplicationLLMService(config: LLMConfig): void {
-	applicationLLMService = new ApplicationLLMService(config);
+export function initializeApplicationLLMService(config: LLMConfig): ApplicationLLMService {
+	return new ApplicationLLMService(config);
 }
