@@ -19,7 +19,8 @@
 		"test:watch": "vitest watch",
 		"db:generate": "drizzle-kit generate --config ./drizzle.config.ts",
 		"db:migrate": "drizzle-kit migrate --config ./drizzle.config.ts",
-		"db:push": "drizzle-kit push --config ./drizzle.config.ts"
+		"db:push": "drizzle-kit push --config ./drizzle.config.ts",
+		"cf-typegen": "wrangler types --cwd ./src --include-runtime false --strict-vars false"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20251212.0",
