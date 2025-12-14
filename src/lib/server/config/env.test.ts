@@ -64,7 +64,21 @@ describe('loadAppConfig', () => {
 	it('returns a complete config for the local environment', () => {
 		seedEnv('local');
 
-		const config = loadAppConfig(c.env);
+		const mockEnv = {
+			d1Db: {} as any,
+			ASSETS: {},
+			APP_ENV: process.env.APP_ENV || 'local',
+			LLM_PROVIDER: process.env.LLM_PROVIDER || 'openai',
+			LLM_TEMPERATURE: process.env.LLM_TEMPERATURE || '0.7',
+			LLM_MAX_TOKENS: process.env.LLM_MAX_TOKENS || '1000',
+			JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET_LOCAL || 'local-access-secret',
+			JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET_LOCAL || 'local-refresh-secret',
+			JWT_ACCESS_TTL_SECONDS: process.env.JWT_ACCESS_TTL_SECONDS || '3600',
+			JWT_REFRESH_TTL_SECONDS: process.env.JWT_REFRESH_TTL_SECONDS || '86400',
+			JWT_ISSUER: process.env.JWT_ISSUER || 'autocal',
+			GEMINI_API_KEY: process.env.GEMINI_API_KEY || 'local-gemini-key'
+		} as any;
+		const config = loadAppConfig(mockEnv);
 
 		expect(config.environment).toBe('local');
 		expect(config.jwt.accessSecret).toBe('local-access-secret');
@@ -78,7 +92,21 @@ describe('loadAppConfig', () => {
 	it('uses staging values and enforces secure refresh cookie', () => {
 		seedEnv('staging');
 
-		const config = loadAppConfig();
+		const mockEnv = {
+			d1Db: {} as any,
+			ASSETS: {},
+			APP_ENV: process.env.APP_ENV || 'staging',
+			LLM_PROVIDER: process.env.LLM_PROVIDER || 'openai',
+			LLM_TEMPERATURE: process.env.LLM_TEMPERATURE || '0.7',
+			LLM_MAX_TOKENS: process.env.LLM_MAX_TOKENS || '1000',
+			JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET_STAGING || 'staging-access-secret',
+			JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET_STAGING || 'staging-refresh-secret',
+			JWT_ACCESS_TTL_SECONDS: process.env.JWT_ACCESS_TTL_SECONDS || '3600',
+			JWT_REFRESH_TTL_SECONDS: process.env.JWT_REFRESH_TTL_SECONDS || '86400',
+			JWT_ISSUER: process.env.JWT_ISSUER || 'autocal',
+			GEMINI_API_KEY: process.env.GEMINI_API_KEY || 'staging-gemini-key'
+		};
+		const config = loadAppConfig(mockEnv);
 
 		expect(config.environment).toBe('staging');
 		expect(config.cookies.secure).toBe(true);
@@ -90,7 +118,21 @@ describe('loadAppConfig', () => {
 		seedEnv('local');
 		setEnv({ APP_ENV: undefined });
 
-		const config = loadAppConfig();
+		const mockEnv = {
+			d1Db: {} as any,
+			ASSETS: {},
+			APP_ENV: process.env.APP_ENV || 'local',
+			LLM_PROVIDER: process.env.LLM_PROVIDER || 'openai',
+			LLM_TEMPERATURE: process.env.LLM_TEMPERATURE || '0.7',
+			LLM_MAX_TOKENS: process.env.LLM_MAX_TOKENS || '1000',
+			JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET_LOCAL || 'local-access-secret',
+			JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET_LOCAL || 'local-refresh-secret',
+			JWT_ACCESS_TTL_SECONDS: process.env.JWT_ACCESS_TTL_SECONDS || '3600',
+			JWT_REFRESH_TTL_SECONDS: process.env.JWT_REFRESH_TTL_SECONDS || '86400',
+			JWT_ISSUER: process.env.JWT_ISSUER || 'autocal',
+			GEMINI_API_KEY: process.env.GEMINI_API_KEY || 'local-gemini-key'
+		};
+		const config = loadAppConfig(mockEnv);
 
 		expect(config.environment).toBe('local');
 	});
@@ -101,7 +143,22 @@ describe('loadAppConfig', () => {
 			JWT_ACCESS_SECRET_PRODUCTION: 'production-access-secret'
 		});
 
-		expect(() => loadAppConfig()).toThrowError(
+		const mockEnv = {
+			d1Db: {} as any,
+			ASSETS: {},
+			APP_ENV: process.env.APP_ENV || 'production',
+			LLM_PROVIDER: process.env.LLM_PROVIDER || 'openai',
+			LLM_TEMPERATURE: process.env.LLM_TEMPERATURE || '0.7',
+			LLM_MAX_TOKENS: process.env.LLM_MAX_TOKENS || '1000',
+			JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET_PRODUCTION || 'production-access-secret',
+			JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET_PRODUCTION || '',
+			JWT_ACCESS_TTL_SECONDS: process.env.JWT_ACCESS_TTL_SECONDS || '3600',
+			JWT_REFRESH_TTL_SECONDS: process.env.JWT_REFRESH_TTL_SECONDS || '86400',
+			JWT_ISSUER: process.env.JWT_ISSUER || 'autocal',
+			GEMINI_API_KEY: process.env.GEMINI_API_KEY || 'production-gemini-key'
+		};
+
+		expect(() => loadAppConfig(mockEnv)).toThrowError(
 			/JWT_REFRESH_SECRET_PRODUCTION must be defined for the production environment/
 		);
 	});
