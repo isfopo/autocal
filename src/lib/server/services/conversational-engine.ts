@@ -267,15 +267,11 @@ Generate a brief, friendly clarification question to help understand better.`;
 
 			const messages: LLMMessage[] = [{ role: 'system', content: clarificationPrompt }];
 
-			try {
-				const clarification = await this.llmService.generate(messages);
-				return {
-					needsClarification: true,
-					clarificationMessage: clarification
-				};
-			} catch (error) {
-				console.error('Failed to generate clarification:', error);
-			}
+			const clarification = await this.llmService.generate(messages);
+			return {
+				needsClarification: true,
+				clarificationMessage: clarification
+			};
 		}
 
 		return { needsClarification: false };
@@ -316,31 +312,18 @@ Return a JSON object with this structure:
 			{ role: 'user', content: userMessage }
 		];
 
-		try {
-			const llmResponse = await this.llmService.generate(messages);
-			const analysis = JSON.parse(llmResponse);
+		const llmResponse = await this.llmService.generate(messages);
+		const analysis = JSON.parse(llmResponse);
 
-			return {
-				understood: analysis.understood ?? false,
-				extractedData: analysis.extractedData ?? {},
-				confidence: analysis.confidence ?? 0,
-				clarificationNeeded: analysis.clarificationNeeded ?? false,
-				clarificationQuestion: analysis.clarificationQuestion || undefined,
-				topicCompleted: analysis.topicCompleted ?? false,
-				nextTopic: analysis.nextTopic || undefined
-			};
-		} catch (error) {
-			console.error('Failed to analyze user response:', error);
-			// Fallback analysis
-			return {
-				understood: true,
-				extractedData: { rawResponse: userMessage },
-				confidence: 0.5,
-				clarificationNeeded: false,
-				topicCompleted: true,
-				nextTopic: this.getNextTopic(context.currentTopic, context.extractedInfo)
-			};
-		}
+		return {
+			understood: analysis.understood ?? false,
+			extractedData: analysis.extractedData ?? {},
+			confidence: analysis.confidence ?? 0,
+			clarificationNeeded: analysis.clarificationNeeded ?? false,
+			clarificationQuestion: analysis.clarificationQuestion || undefined,
+			topicCompleted: analysis.topicCompleted ?? false,
+			nextTopic: analysis.nextTopic || undefined
+		};
 	}
 
 	/**
@@ -375,22 +358,7 @@ If this topic seems complete, naturally transition to the next logical topic.`;
 			}
 		];
 
-		try {
-			return await this.llmService.generate(messages);
-		} catch (error) {
-			console.error('Failed to generate next message:', error);
-			// Fallback messages based on topic
-			const fallbacks: Record<string, string> = {
-				goals:
-					"That's interesting! What specific outcomes are you hoping to achieve with this goal?",
-				constraints:
-					'Thanks for sharing that. When during the day do you usually feel most productive?',
-				routine: 'I see. How do you typically start and end your day?',
-				habits: 'Interesting! What activities help you relax and recharge?',
-				default: "Tell me more about how you'd like to structure your time."
-			};
-			return fallbacks[topic] || fallbacks.default;
-		}
+		return await this.llmService.generate(messages);
 	}
 
 	/**

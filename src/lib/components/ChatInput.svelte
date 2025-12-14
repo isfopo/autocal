@@ -1,18 +1,14 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
+	let { submit, placeholder = 'Type your message...', disabled = false } = $props();
 
-	export let placeholder = 'Type your message...';
-	export let disabled = false;
+	let inputValue: string = $state('');
 
-	const dispatch = createEventDispatcher<{ submit: { answer: string } }>();
-
-	let inputValue = '';
-	let textarea: HTMLTextAreaElement;
+	let textarea: HTMLTextAreaElement | undefined = $state();
 
 	function handleSubmit() {
 		const answer = inputValue.trim();
 		if (answer && !disabled) {
-			dispatch('submit', { answer });
+			submit({ answer });
 			inputValue = '';
 			// Reset textarea height
 			if (textarea) {
@@ -43,8 +39,8 @@
 			bind:value={inputValue}
 			{placeholder}
 			{disabled}
-			on:keydown={handleKeydown}
-			on:input={adjustHeight}
+			onkeydown={handleKeydown}
+			oninput={adjustHeight}
 			rows="1"
 			class="chat-textarea"
 		></textarea>
@@ -52,7 +48,7 @@
 		<button
 			type="button"
 			class="send-button"
-			on:click={handleSubmit}
+			onclick={handleSubmit}
 			disabled={!inputValue.trim() || disabled}
 			aria-label="Send message"
 		>

@@ -114,6 +114,17 @@ app.post('/conversation/start', jwtAuth, async (c) => {
 			);
 		}
 
+		// Handle LLM provider errors
+		if (errorMessage.includes('OpenAI API error') || errorMessage.includes('Gemini API error')) {
+			return c.json(
+				{
+					error:
+						"I'm having trouble connecting to my AI assistant right now. Please try again in a moment."
+				},
+				503
+			);
+		}
+
 		return c.json({ error: errorMessage }, 500);
 	}
 });
@@ -167,6 +178,17 @@ app.post('/conversation/continue', jwtAuth, async (c) => {
 					error: 'Your account could not be found. Please try logging out and logging back in.'
 				},
 				401
+			);
+		}
+
+		// Handle LLM provider errors
+		if (errorMessage.includes('OpenAI API error') || errorMessage.includes('Gemini API error')) {
+			return c.json(
+				{
+					error:
+						"I'm having trouble connecting to my AI assistant right now. Please try again in a moment."
+				},
+				503
 			);
 		}
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+    import { resolve } from '$app/paths';
 
 	import { onMount } from 'svelte';
 	import { authStore } from '$lib/stores/auth';
@@ -56,7 +57,7 @@
 		userId = state.user?.id || '';
 		getAuthHeaders = state.getAuthHeaders;
 		if (!state.isAuthenticated && typeof window !== 'undefined') {
-			goto('/login');
+			goto(resolve('/login/'));
 		}
 	});
 
@@ -251,7 +252,7 @@
 
 			{#if !isComplete}
 				<ChatInput
-					on:submit={submitAnswer}
+					submit={submitAnswer}
 					disabled={isLoading}
 					placeholder="Tell me about your goals, schedule preferences, or anything else..."
 				/>

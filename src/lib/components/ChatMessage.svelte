@@ -111,6 +111,7 @@
 	}
 
 	.message-text {
+	    color: var(--color-secondary-600);
 		margin-bottom: 0.25rem;
 		line-height: 1.5;
 		white-space: pre-wrap;
