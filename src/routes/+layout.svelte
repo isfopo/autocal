@@ -21,32 +21,32 @@
 				{#if $isAuthenticated}
 					<a
 						href={resolve('/chat')}
-						class="bg-surface-600 hover:bg-surface-700 rounded-md px-3 py-2 text-sm text-white transition-colors"
+						class="bg-surface-600 hover:bg-surface-700 rounded-md px-3 py-1 text-sm text-surface-50 transition-colors"
 					>
 						New Schedule
 					</a>
 					<a
 						href={resolve('/schedules')}
-						class="bg-surface-600 hover:bg-surface-700 rounded-md px-3 py-2 text-sm text-white transition-colors"
+						class="bg-surface-600 hover:bg-surface-700 rounded-md px-3 py-1 text-sm text-surface-50 transition-colors"
 					>
 						My Schedules
 					</a>
 					<button
 						onclick={handleLogout}
-						class="bg-error-600 hover:bg-error-700 rounded-md px-4 py-2 text-white transition-colors"
+						class="bg-error-600 hover:bg-error-700 rounded-md px-3 py-1 text-sm text-surface-50 transition-colors"
 					>
 						Logout
 					</button>
 				{:else}
 					<a
 						href={resolve('/login')}
-						class="bg-primary-600 hover:bg-primary-700 rounded-md px-3 py-1 text-sm text-white transition-colors"
+						class="bg-primary-600 hover:bg-primary-700 rounded-md px-3 py-1 text-sm text-surface-50 transition-colors"
 					>
 						Login
 					</a>
 					<a
 						href={resolve('/register')}
-						class="bg-surface-900 hover:bg-surface-800 rounded-md px-3 py-1 text-sm text-white transition-colors"
+						class="bg-surface-900 hover:bg-surface-800 rounded-md px-3 py-1 text-sm text-surface-50 transition-colors"
 					>
 						Register
 					</a>
