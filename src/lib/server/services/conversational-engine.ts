@@ -8,9 +8,10 @@
 
 import { getApplicationLLMService } from './llm';
 import { SchedulesService } from './schedules';
-import { ScheduleSessionsRepository, QuestionsAnswersRepository } from '../repositories/index';
+import { ScheduleSessionsRepository, QuestionsAnswersRepository } from '../repositories';
 import type { LLMMessage } from '../llm/types';
 import type { D1Database } from '@cloudflare/workers-types';
+import type { AppConfig } from '../config/env';
 
 export interface ConversationContext {
 	conversationId: string;
@@ -48,10 +49,13 @@ export interface UserResponseAnalysis {
 }
 
 export class ConversationalEngine {
-	constructor(private d1Db: D1Database) {}
+	constructor(
+		private d1Db: D1Database,
+		private config: AppConfig
+	) {}
 
 	private get llmService() {
-		return getApplicationLLMService();
+		return getApplicationLLMService(this.config.llm);
 	}
 
 	private get schedulesService() {
@@ -178,7 +182,9 @@ export class ConversationalEngine {
 			};
 
 			// Mark session as complete
-			await this.sessionsRepo.update(context.conversationId, { currentStage: 'generating' });
+			await this.sessionsRepo.update(context.conversationId, {
+				currentStage: 'generating'
+			});
 			if (context.scheduleId) {
 				await this.schedulesService.updateScheduleStatus(context.scheduleId, 'generating');
 			}
@@ -482,6 +488,6 @@ If this topic seems complete, naturally transition to the next logical topic.`;
 }
 
 // Export singleton instance
-export function createConversationalEngine(d1Db: D1Database) {
-	return new ConversationalEngine(d1Db);
+export function createConversationalEngine(d1Db: D1Database, config: AppConfig) {
+	return new ConversationalEngine(d1Db, config);
 }

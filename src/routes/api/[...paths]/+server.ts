@@ -1,11 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { Hono } from 'hono';
 import type { D1Database } from '@cloudflare/workers-types';
-import { loadAppConfig } from '$lib/server/config/env';
+import { loadAppConfig, type Bindings } from '$lib/server/config/env';
 import { register, login, refreshToken, logout } from '$lib/server/services/auth';
 import { jwtAuth } from '$lib/server/middleware/jwt';
-
-type Bindings = { d1Db: D1Database };
 
 const app = new Hono<{ Bindings: Bindings }>().basePath('/api');
 
@@ -15,9 +13,10 @@ const app = new Hono<{ Bindings: Bindings }>().basePath('/api');
 app.post('/auth/register', async (c) => {
 	try {
 		const { email, password } = await c.req.json();
+		const config = loadAppConfig(c.env);
 		await register(c.env.d1Db, email, password);
-		const { accessToken, refreshToken } = await login(c.env.d1Db, email, password);
-		const config = loadAppConfig();
+		const { accessToken, refreshToken } = await login(c.env.d1Db, config, email, password);
+
 		c.header(
 			'Set-Cookie',
 			`${config.cookies.refreshTokenName}=${refreshToken}; HttpOnly; Path=/; SameSite=${config.cookies.sameSite};${config.cookies.secure ? ' Secure;' : ''}`
@@ -31,9 +30,10 @@ app.post('/auth/register', async (c) => {
 
 app.post('/auth/login', async (c) => {
 	const { email, password } = await c.req.json();
-	const { accessToken, refreshToken } = await login(c.env.d1Db, email, password);
-	console.log('accessToken:', accessToken);
-	const config = loadAppConfig();
+
+	const config = loadAppConfig(c.env);
+	const { accessToken, refreshToken } = await login(c.env.d1Db, config, email, password);
+
 	c.header(
 		'Set-Cookie',
 		`${config.cookies.refreshTokenName}=${refreshToken}; HttpOnly; Path=/; SameSite=${config.cookies.sameSite};${config.cookies.secure ? ' Secure;' : ''}`
@@ -42,12 +42,14 @@ app.post('/auth/login', async (c) => {
 });
 
 app.post('/auth/refresh', async (c) => {
-	const config = loadAppConfig();
+	const config = loadAppConfig(c.env);
+
 	const incoming = c.req
 		.header('Cookie')
 		?.match(new RegExp(`${config.cookies.refreshTokenName}=([^;]+)`))?.[1];
 	if (!incoming) return c.json({ error: 'No refresh token' }, 401);
-	const { accessToken, refreshToken: newRt } = await refreshToken(c.env.d1Db, incoming);
+
+	const { accessToken, refreshToken: newRt } = await refreshToken(c.env.d1Db, config, incoming);
 	c.header(
 		'Set-Cookie',
 		`${config.cookies.refreshTokenName}=${newRt}; HttpOnly; Path=/; SameSite=${config.cookies.sameSite};${config.cookies.secure ? ' Secure;' : ''}`
@@ -56,7 +58,8 @@ app.post('/auth/refresh', async (c) => {
 });
 
 app.post('/auth/logout', async (c) => {
-	const config = loadAppConfig();
+	const config = loadAppConfig(c.env);
+
 	const incoming = c.req
 		.header('Cookie')
 		?.match(new RegExp(`${config.cookies.refreshTokenName}=([^;]+)`))?.[1];
@@ -79,7 +82,9 @@ app.post('/conversation/start', jwtAuth, async (c) => {
 
 		const { createConversationalEngine } =
 			await import('$lib/server/services/conversational-engine');
-		const conversationalEngine = createConversationalEngine(c.env.d1Db);
+		const config = loadAppConfig(c.env);
+
+		const conversationalEngine = createConversationalEngine(c.env.d1Db, config);
 		const context = await conversationalEngine.startConversation(user.sub);
 
 		// Generate initial conversational message
@@ -126,10 +131,12 @@ app.post('/conversation/continue', jwtAuth, async (c) => {
 
 		const { createConversationalEngine } =
 			await import('$lib/server/services/conversational-engine');
-		const conversationalEngine = createConversationalEngine(c.env.d1Db);
+		const config = loadAppConfig(c.env);
+		const conversationalEngine = createConversationalEngine(c.env.d1Db, config);
 
 		// Load existing conversation context
 		let context = await conversationalEngine.loadConversation(conversationId);
+
 		if (!context) {
 			// If conversation not found, try to start a new one
 			context = await conversationalEngine.startConversation(user.sub);

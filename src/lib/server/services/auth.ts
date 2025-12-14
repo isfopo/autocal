@@ -3,7 +3,7 @@ import { SignJWT } from 'jose';
 import { eq, and, isNull, gt } from 'drizzle-orm';
 import { createD1Db } from '../db';
 import { users, sessions } from '../db/schema';
-import { loadAppConfig } from '../config/env';
+import { loadAppConfig, type AppConfig } from '../config/env';
 import type { D1Database } from '@cloudflare/workers-types';
 
 // Web Crypto API implementation for password hashing in Cloudflare Workers
@@ -51,11 +51,11 @@ export async function register(
  */
 export async function login(
 	d1Db: D1Database,
+	config: AppConfig,
 	email: string,
 	password: string
 ): Promise<{ accessToken: string; refreshToken: string }> {
 	const db = createD1Db(d1Db);
-	const config = loadAppConfig();
 	const normalizedEmail = email.trim().toLowerCase();
 	const [user] = await db.select().from(users).where(eq(users.email, normalizedEmail));
 	if (!user || !(await comparePassword(password, user.passwordHash))) {
@@ -84,10 +84,10 @@ export async function login(
  */
 export async function refreshToken(
 	d1Db: D1Database,
+	config: AppConfig,
 	existingRefreshToken: string
 ): Promise<{ accessToken: string; refreshToken: string }> {
 	const db = createD1Db(d1Db);
-	const config = loadAppConfig();
 	const sessionList = await db
 		.select()
 		.from(sessions)

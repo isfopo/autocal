@@ -5,8 +5,12 @@
  * and provides a unified interface for schedule generation and conversation handling.
  */
 
-import { loadAppConfig } from '../config/env';
-import { createLLMService, type LLMService, type LLMConfig } from '../llm/index';
+import {
+	createLLMService,
+	type LLMService,
+	type LLMConfig,
+	type LLMProviderType
+} from '../llm/index';
 import type { LLMMessage, LLMProviderConfig } from '../llm/types';
 import { createScheduleGenerationPrompt } from '../llm/prompts';
 
@@ -19,17 +23,8 @@ import { createScheduleGenerationPrompt } from '../llm/prompts';
 export class ApplicationLLMService {
 	private llmService: LLMService;
 
-	constructor(config?: LLMConfig) {
-		const appConfig = loadAppConfig();
-		const llmConfig = config || {
-			provider: appConfig.llm.provider,
-			openai: appConfig.llm.openai,
-			gemini: appConfig.llm.gemini,
-			defaultTemperature: appConfig.llm.temperature,
-			defaultMaxTokens: appConfig.llm.maxTokens
-		};
-
-		this.llmService = createLLMService(llmConfig);
+	constructor(config: LLMConfig) {
+		this.llmService = createLLMService(config);
 	}
 
 	/**
@@ -130,7 +125,7 @@ export class ApplicationLLMService {
 	/**
 	 * Switch to a different LLM provider
 	 */
-	switchProvider(provider: 'openai' | 'gemini'): void {
+	switchProvider(provider: LLMProviderType): void {
 		this.llmService.switchProvider(provider);
 	}
 
@@ -161,10 +156,10 @@ export class ApplicationLLMService {
 /**
  * Get or create the application LLM service singleton
  */
-export function getApplicationLLMService(): ApplicationLLMService {
+export function getApplicationLLMService(config: LLMConfig): ApplicationLLMService {
 	// Always create a new instance to ensure fresh configuration
 	// This prevents caching of environment variables
-	return new ApplicationLLMService();
+	return new ApplicationLLMService(config);
 }
 
 /**

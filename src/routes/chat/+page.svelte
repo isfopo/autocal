@@ -293,6 +293,7 @@
 		gap: 0.75rem;
 		padding: 1rem;
 		margin: 1rem 0;
+		color: var(--color-primary-600);
 		background-color: var(--color-surface-100);
 		border: 1px solid var(--color-surface-200);
 		border-radius: 0.5rem;

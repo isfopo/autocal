@@ -64,7 +64,7 @@ describe('loadAppConfig', () => {
 	it('returns a complete config for the local environment', () => {
 		seedEnv('local');
 
-		const config = loadAppConfig();
+		const config = loadAppConfig(c.env);
 
 		expect(config.environment).toBe('local');
 		expect(config.jwt.accessSecret).toBe('local-access-secret');

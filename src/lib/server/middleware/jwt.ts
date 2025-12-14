@@ -21,7 +21,7 @@ export async function jwtAuth(c: Context, next: Next) {
 		return c.json({ error: 'Missing or invalid Authorization header' }, 401);
 	}
 	const token = authHeader.slice(7);
-	const config = loadAppConfig();
+	const config = loadAppConfig(c.env);
 	try {
 		const { payload } = await jwtVerify(token, new TextEncoder().encode(config.jwt.accessSecret), {
 			issuer: config.jwt.issuer

@@ -5,6 +5,7 @@
  * Integrates with conversation data and schedule management.
  */
 
+import { type LLMConfig } from '../llm/index';
 import { getApplicationLLMService } from './llm';
 import { SchedulesService } from './schedules';
 import { ConversationService } from './conversation';
@@ -35,10 +36,13 @@ export interface GeneratedSchedule {
 }
 
 export class ScheduleGenerationService {
-	constructor(private d1Db: D1Database) {}
+	constructor(
+		private d1Db: D1Database,
+		private config: LLMConfig
+	) {}
 
 	private get llmService() {
-		return getApplicationLLMService();
+		return getApplicationLLMService(this.config);
 	}
 
 	private get schedulesService() {
@@ -210,6 +214,6 @@ export class ScheduleGenerationService {
 }
 
 // Export factory function
-export function createScheduleGenerationService(d1Db: D1Database) {
-	return new ScheduleGenerationService(d1Db);
+export function createScheduleGenerationService(d1Db: D1Database, config: LLMConfig) {
+	return new ScheduleGenerationService(d1Db, config);
 }

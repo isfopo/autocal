@@ -1,3 +1,20 @@
+import type { D1Database } from '@cloudflare/workers-types';
+import type { LLMProviderType } from '../llm';
+
+export type Bindings = {
+	d1Db: D1Database;
+	ASSETS: unknown;
+	APP_ENV: string;
+	LLM_PROVIDER: string;
+	LLM_TEMPERATURE: string;
+	LLM_MAX_TOKENS: string;
+	JWT_ACCESS_SECRET: string;
+	JWT_REFRESH_SECRET: string;
+	JWT_ACCESS_TTL_SECONDS: string;
+	JWT_REFRESH_TTL_SECONDS: string;
+	GEMINI_API_KEY: string;
+};
+
 export type AppEnvironment = 'local' | 'staging' | 'production';
 
 export type JwtConfig = {
@@ -16,7 +33,7 @@ export type CookieConfig = {
 };
 
 export type LLMConfig = {
-	provider: 'openai' | 'gemini';
+	provider: LLMProviderType;
 	openai?: {
 		apiKey: string;
 		model: string;
@@ -47,24 +64,31 @@ const toEnvKey = (baseKey: string, environment: AppEnvironment) =>
 
 // Fetch environment variables with environment-specific override and optional requirements.
 function readEnvValue(
-	env: NodeJS.ProcessEnv,
+	env: Bindings,
 	baseKey: string,
 	environment: AppEnvironment,
 	options: { required: true; fallback?: string }
 ): string;
 function readEnvValue(
-	env: NodeJS.ProcessEnv,
+	env: Bindings,
 	baseKey: string,
 	environment: AppEnvironment,
 	options?: { required?: boolean; fallback?: string }
 ): string | undefined;
 function readEnvValue(
-	env: NodeJS.ProcessEnv,
+	env: Bindings,
 	baseKey: string,
 	environment: AppEnvironment,
 	options: { required?: boolean; fallback?: string } = {}
 ): string | undefined {
-	const candidate = env[toEnvKey(baseKey, environment)] ?? env[baseKey];
+	// To resolve the TypeScript diagnostic errors regarding indexing 'Bindings' type with a string,
+	// we assert 'env' to a type that allows string indexing. In Cloudflare Workers, the `env` object
+	// typically includes both explicitly defined bindings (like D1Database) and string-based environment variables.
+	const envWithIndexSignature = env as Record<string, string | D1Database | undefined>;
+
+	const candidate =
+		(envWithIndexSignature[toEnvKey(baseKey, environment)] as string | undefined) ??
+		(envWithIndexSignature[baseKey] as string | undefined);
 
 	if (candidate && candidate.length > 0) {
 		return candidate;
@@ -95,58 +119,55 @@ const readNumber = (value: string | undefined, fallback: number): number => {
 // Load strongly typed application configuration derived from environment variables.
 // Type for Cloudflare Workers platform
 interface CloudflarePlatform {
-	env: Record<string, string>;
+	env: Bindings;
 }
 
-export const loadAppConfig = (
-	env: NodeJS.ProcessEnv | CloudflarePlatform['env'] = process.env
-): AppConfig => {
+export const loadAppConfig = (env: Bindings): AppConfig => {
 	// Handle Cloudflare Workers environment
-	const actualEnv = 'env' in env ? env.env : env;
-	const environment = isValidEnvironment(actualEnv.APP_ENV) ? actualEnv.APP_ENV : 'local';
+	const environment = isValidEnvironment(env.APP_ENV) ? env.APP_ENV : 'local';
 
 	// Database configuration - D1 is used in all environments
-	const accessSecret = readEnvValue(actualEnv, 'JWT_ACCESS_SECRET', environment, {
+	const accessSecret = readEnvValue(env, 'JWT_ACCESS_SECRET', environment, {
 		required: environment !== 'local',
 		fallback: 'local-access-secret'
 	})!;
-	const refreshSecret = readEnvValue(actualEnv, 'JWT_REFRESH_SECRET', environment, {
+	const refreshSecret = readEnvValue(env, 'JWT_REFRESH_SECRET', environment, {
 		required: environment !== 'local',
 		fallback: 'local-refresh-secret'
 	})!;
-	const refreshTokenCookieName = readEnvValue(actualEnv, 'REFRESH_TOKEN_COOKIE_NAME', environment, {
+	const refreshTokenCookieName = readEnvValue(env, 'REFRESH_TOKEN_COOKIE_NAME', environment, {
 		required: environment !== 'local',
 		fallback: 'autocal_refresh'
 	})!;
 
-	const accessTtl = readNumber(actualEnv.JWT_ACCESS_TTL_SECONDS, 900); // 15 minutes
-	const refreshTtl = readNumber(actualEnv.JWT_REFRESH_TTL_SECONDS, 604800); // 7 days
+	const accessTtl = readNumber(env.JWT_ACCESS_TTL_SECONDS, 900); // 15 minutes
+	const refreshTtl = readNumber(env.JWT_REFRESH_TTL_SECONDS, 604800); // 7 days
 
-	const issuer = actualEnv.JWT_ISSUER ?? 'autocal';
+	const issuer = env.JWT_ISSUER ?? 'autocal';
 	const secureCookies = environment !== 'local';
 	const sameSite: CookieConfig['sameSite'] = secureCookies ? 'none' : 'lax';
 
 	// LLM Configuration
-	const llmProvider = readEnvValue(actualEnv, 'LLM_PROVIDER', environment, {
+	const llmProvider = readEnvValue(env, 'LLM_PROVIDER', environment, {
 		fallback: 'openai'
-	}) as 'openai' | 'gemini';
+	}) as LLMProviderType;
 
-	const temperature = readNumber(actualEnv.LLM_TEMPERATURE, 0.7);
-	const maxTokens = readNumber(actualEnv.LLM_MAX_TOKENS, 1000);
+	const temperature = readNumber(env.LLM_TEMPERATURE, 0.7);
+	const maxTokens = readNumber(env.LLM_MAX_TOKENS, 1000);
 
 	const llmConfig: LLMConfig = {
 		provider: llmProvider,
 		temperature,
 		maxTokens
 	};
-
+	console.log(llmConfig);
 	// Provider-specific configuration
 	if (llmProvider === 'openai') {
-		const openaiApiKey = readEnvValue(actualEnv, 'OPENAI_API_KEY', environment, {
+		const openaiApiKey = readEnvValue(env, 'OPENAI_API_KEY', environment, {
 			required: environment !== 'local',
 			fallback: 'local-openai-key'
 		})!;
-		const openaiModel = readEnvValue(actualEnv, 'OPENAI_MODEL', environment, {
+		const openaiModel = readEnvValue(env, 'OPENAI_MODEL', environment, {
 			fallback: 'gpt-4'
 		})!;
 		llmConfig.openai = {
@@ -154,11 +175,11 @@ export const loadAppConfig = (
 			model: openaiModel
 		};
 	} else if (llmProvider === 'gemini') {
-		const geminiApiKey = readEnvValue(actualEnv, 'GEMINI_API_KEY', environment, {
+		const geminiApiKey = readEnvValue(env, 'GEMINI_API_KEY', environment, {
 			required: environment !== 'local',
 			fallback: 'local-gemini-key'
 		})!;
-		const geminiModel = readEnvValue(actualEnv, 'GEMINI_MODEL', environment, {
+		const geminiModel = readEnvValue(env, 'GEMINI_MODEL', environment, {
 			fallback: 'gemini-pro'
 		})!;
 		llmConfig.gemini = {

@@ -2,7 +2,7 @@
  * Response validation and parsing utilities for LLM outputs
  */
 
-export interface ValidationResult<T = any> {
+export interface ValidationResult<T> {
 	isValid: boolean;
 	data?: T;
 	errors: string[];
@@ -16,17 +16,16 @@ export interface ScheduleEvent {
 	category?: string;
 }
 
-export interface ScheduleValidationResult
-	extends ValidationResult<{
-		events: ScheduleEvent[];
-		metadata?: {
-			totalHours?: number;
-			workHours?: number;
-			personalHours?: number;
-			sleepHours?: number;
-			flexibleHours?: number;
-		};
-	}> {}
+export type ScheduleValidationResult = ValidationResult<{
+	events: ScheduleEvent[];
+	metadata?: {
+		totalHours?: number;
+		workHours?: number;
+		personalHours?: number;
+		sleepHours?: number;
+		flexibleHours?: number;
+	};
+}>;
 
 /**
  * Validate and parse schedule generation response
@@ -150,13 +149,12 @@ function validateScheduleMetadata(metadata: any): string[] {
 /**
  * Validate conversation response (next question)
  */
-export interface ConversationValidationResult
-	extends ValidationResult<{
-		question: string;
-		topic: string;
-		followUp: boolean;
-		reasoning: string;
-	}> {}
+export interface ConversationValidationResult extends ValidationResult<{
+	question: string;
+	topic: string;
+	followUp: boolean;
+	reasoning: string;
+}> {}
 
 /**
  * Validate and parse conversation response
