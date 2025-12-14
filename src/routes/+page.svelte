@@ -25,34 +25,10 @@
 
 					<div class="flex flex-col justify-center gap-4 sm:flex-row">
 						<a href={resolve("/chat/")} class="btn btn-filled gap-2">
-							<svg
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="none"
-								xmlns="http://www.w3.org/2000/svg"
-							>
-								<path
-									d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 1H5C3.89 1 3 1.89 3 3V21C3 22.11 3.89 23 5 23H19C20.11 23 21 22.11 21 21V9M19 9H14V4L19 9Z"
-									fill="currentColor"
-								/>
-							</svg>
 							New Schedule
 						</a>
 
 						<a href={resolve("/schedules/")} class="btn btn-outlined gap-2">
-							<svg
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="none"
-								xmlns="http://www.w3.org/2000/svg"
-							>
-								<path
-									d="M19 3H18V1H16V3H8V1H6V3H5C3.89 3 3.01 3.9 3.01 5L3 19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM19 19H5V9H19V19ZM19 7H5V5H19V7Z"
-									fill="currentColor"
-								/>
-							</svg>
 							View My Schedules
 						</a>
 					</div>
@@ -123,18 +99,6 @@
 
 					<div class="flex flex-col justify-center gap-4 sm:flex-row">
 						<a href={resolve("/register/")} class="btn btn-filled-lg gap-2">
-							<svg
-								width="20"
-								height="20"
-								viewBox="0 0 24 24"
-								fill="none"
-								xmlns="http://www.w3.org/2000/svg"
-							>
-								<path
-									d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 1H5C3.89 1 3 1.89 3 3V21C3 22.11 3.89 23 5 23H19C20.11 23 21 22.11 21 21V9M19 9H14V4L19 9Z"
-									fill="currentColor"
-								/>
-							</svg>
 							Get Started - Create Account
 						</a>
 
