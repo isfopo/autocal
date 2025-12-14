@@ -175,7 +175,7 @@ export const loadAppConfig = (env: Bindings): AppConfig => {
 			fallback: 'local-gemini-key'
 		})!;
 		const geminiModel = readEnvValue(env, 'GEMINI_MODEL', environment, {
-			fallback: 'gemini-pro'
+			fallback: 'gemini-2.5-flash'
 		})!;
 		llmConfig.gemini = {
 			apiKey: geminiApiKey,

@@ -164,8 +164,3 @@ export function getApplicationLLMService(config: LLMConfig): ApplicationLLMServi
 
 /**
  * Create an application LLM service with custom configuration
- * @deprecated Use getApplicationLLMService() instead for automatic config loading
- */
-export function initializeApplicationLLMService(config: LLMConfig): ApplicationLLMService {
-	return new ApplicationLLMService(config);
-}

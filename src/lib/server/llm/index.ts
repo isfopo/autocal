@@ -67,7 +67,7 @@ export class LLMFactory {
 		} else if (this.config.provider === 'gemini' && this.config.gemini) {
 			providerConfig = {
 				apiKey: this.config.gemini.apiKey,
-				model: this.config.gemini.model ?? 'gemini-pro',
+				model: this.config.gemini.model ?? 'gemini-2.5-flash',
 				temperature: this.config.defaultTemperature ?? 0.7,
 				maxTokens: this.config.defaultMaxTokens ?? 1000
 			};
@@ -159,24 +159,5 @@ export class LLMService {
  * No longer using singleton to ensure fresh environment config
  */
 export function createLLMService(config: LLMConfig): LLMService {
-	return new LLMService(config);
-}
-
-/**
- * Get LLM service instance (legacy function for backward compatibility)
- * @deprecated Use createLLMService instead for fresh configuration
- */
-export function getLLMService(config?: LLMConfig): LLMService {
-	if (!config) {
-		throw new Error('LLM service configuration required. Use createLLMService(config) instead.');
-	}
-	return new LLMService(config);
-}
-
-/**
- * Initialize LLM service (legacy function for backward compatibility)
- * @deprecated Use createLLMService instead
- */
-export function initializeLLMService(config: LLMConfig): LLMService {
 	return new LLMService(config);
 }

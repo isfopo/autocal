@@ -31,7 +31,7 @@ describe('LLM Providers Integration', () => {
 		if (geminiKey) {
 			geminiProvider = new GeminiProvider({
 				apiKey: geminiKey,
-				model: 'gemini-pro',
+				model: 'gemini-2.5-flash',
 				temperature: 0.7,
 				maxTokens: 100
 			});

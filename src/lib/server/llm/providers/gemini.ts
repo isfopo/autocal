@@ -23,7 +23,7 @@ export class GeminiProvider implements LLMProvider {
 	async validateConfig(): Promise<boolean> {
 		try {
 			// Try to create a model to validate the API key
-			this.client.getGenerativeModel({ model: 'gemini-pro' });
+			this.client.getGenerativeModel({ model: 'gemini-2.5-flash' });
 			// Simple validation - if we can create a model without error, config is likely valid
 			return true;
 		} catch (error) {
