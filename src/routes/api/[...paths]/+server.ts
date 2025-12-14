@@ -237,9 +237,7 @@ export const GET: RequestHandler = ({ request, platform }) => {
 	if (env?.d1Db) {
 		globalThis.d1Db = env.d1Db;
 	}
-	console.log('Platform env:', !!platform?.env);
-	console.log('Platform env.d1Db:', !!platform?.env?.DB);
-	console.log('Set globalThis.d1Db:', !!globalThis.d1Db);
+
 	return app.fetch(request, env);
 };
 export const POST: RequestHandler = ({ request, platform }) => {

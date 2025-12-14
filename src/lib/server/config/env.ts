@@ -155,7 +155,7 @@ export const loadAppConfig = (env: Bindings): AppConfig => {
 		temperature,
 		maxTokens
 	};
-	console.log(llmConfig);
+
 	// Provider-specific configuration
 	if (llmProvider === 'openai') {
 		const openaiApiKey = readEnvValue(env, 'OPENAI_API_KEY', environment, {
