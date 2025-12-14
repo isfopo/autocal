@@ -12,6 +12,7 @@ export type Bindings = {
 	JWT_REFRESH_SECRET: string;
 	JWT_ACCESS_TTL_SECONDS: string;
 	JWT_REFRESH_TTL_SECONDS: string;
+	JWT_ISSUER: string;
 	GEMINI_API_KEY: string;
 };
 
@@ -115,12 +116,6 @@ const readNumber = (value: string | undefined, fallback: number): number => {
 	const parsed = Number.parseInt(value, 10);
 	return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 };
-
-// Load strongly typed application configuration derived from environment variables.
-// Type for Cloudflare Workers platform
-interface CloudflarePlatform {
-	env: Bindings;
-}
 
 export const loadAppConfig = (env: Bindings): AppConfig => {
 	// Handle Cloudflare Workers environment
