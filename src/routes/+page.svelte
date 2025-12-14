@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { isAuthenticated } from '$lib/stores/auth';
 </script>
 
@@ -23,7 +24,7 @@
 					</p>
 
 					<div class="flex flex-col justify-center gap-4 sm:flex-row">
-						<a href="/chat" class="btn btn-filled gap-2">
+						<a href={resolve("/chat/")} class="btn btn-filled gap-2">
 							<svg
 								width="20"
 								height="20"
@@ -39,7 +40,7 @@
 							New Schedule
 						</a>
 
-						<a href="/schedules" class="btn btn-outlined gap-2">
+						<a href={resolve("/schedules/")} class="btn btn-outlined gap-2">
 							<svg
 								width="20"
 								height="20"
@@ -121,7 +122,7 @@
 					</div>
 
 					<div class="flex flex-col justify-center gap-4 sm:flex-row">
-						<a href="/register" class="btn btn-filled-lg gap-2">
+						<a href={resolve("/register/")} class="btn btn-filled-lg gap-2">
 							<svg
 								width="20"
 								height="20"
@@ -137,7 +138,7 @@
 							Get Started - Create Account
 						</a>
 
-						<a href="/login" class="btn btn-outlined-lg"> Sign In </a>
+						<a href={resolve("/login/")} class="btn btn-outlined-lg"> Sign In </a>
 					</div>
 
 					<!-- Wizard Progress Bar -->
