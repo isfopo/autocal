@@ -1,9 +1,23 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import type { LLMProviderType } from '../llm';
 
+// Cloudflare Workers AI binding interface
+export interface CloudflareAIBinding {
+	run<T>(
+		model: string,
+		options: {
+			prompt: string;
+			temperature?: number;
+			max_tokens?: number;
+			stream?: boolean;
+		}
+	): Promise<T> | AsyncIterable<T>;
+}
+
 export type Bindings = {
 	d1Db: D1Database;
 	ASSETS: unknown;
+	AI?: CloudflareAIBinding;
 	APP_ENV: string;
 	LLM_PROVIDER: string;
 	LLM_TEMPERATURE: string;
@@ -85,7 +99,10 @@ function readEnvValue(
 	// To resolve the TypeScript diagnostic errors regarding indexing 'Bindings' type with a string,
 	// we assert 'env' to a type that allows string indexing. In Cloudflare Workers, the `env` object
 	// typically includes both explicitly defined bindings (like D1Database) and string-based environment variables.
-	const envWithIndexSignature = env as Record<string, string | D1Database | undefined>;
+	const envWithIndexSignature = env as Record<
+		string,
+		string | D1Database | CloudflareAIBinding | undefined
+	>;
 
 	const candidate =
 		(envWithIndexSignature[toEnvKey(baseKey, environment)] as string | undefined) ??

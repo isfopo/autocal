@@ -7,9 +7,11 @@
 
 import { OpenAIProviderFactory } from './providers/openai';
 import { GeminiProviderFactory } from './providers/gemini';
+import { CloudflareWorkerAiProviderFactory } from './providers/cloudflareWorkerAI';
 import type { LLMProvider, LLMProviderConfig, LLMProviderFactory } from './types';
+import type { CloudflareAIBinding } from '../config/env';
 
-export type LLMProviderType = 'openai' | 'gemini';
+export type LLMProviderType = 'openai' | 'gemini' | 'cloudflare-worker-ai';
 
 export interface LLMConfig {
 	provider: LLMProviderType;
@@ -21,6 +23,9 @@ export interface LLMConfig {
 		apiKey: string;
 		model?: string;
 	};
+	cloudflare?: {
+		model?: string;
+	};
 	defaultTemperature?: number;
 	defaultMaxTokens?: number;
 }
@@ -30,7 +35,8 @@ export interface LLMConfig {
  */
 const PROVIDER_FACTORIES: Record<LLMProviderType, LLMProviderFactory> = {
 	openai: new OpenAIProviderFactory(),
-	gemini: new GeminiProviderFactory()
+	gemini: new GeminiProviderFactory(),
+	'cloudflare-worker-ai': new CloudflareWorkerAiProviderFactory()
 };
 
 /**
@@ -39,11 +45,10 @@ const PROVIDER_FACTORIES: Record<LLMProviderType, LLMProviderFactory> = {
  * Creates LLM providers based on configuration
  */
 export class LLMFactory {
-	private config: LLMConfig;
-
-	constructor(config: LLMConfig) {
-		this.config = config;
-	}
+	constructor(
+		private config: LLMConfig,
+		private ai?: CloudflareAIBinding
+	) {}
 
 	/**
 	 * Create an LLM provider instance
@@ -71,8 +76,20 @@ export class LLMFactory {
 				temperature: this.config.defaultTemperature ?? 0.7,
 				maxTokens: this.config.defaultMaxTokens ?? 1000
 			};
+		} else if (this.config.provider === 'cloudflare-worker-ai' && this.config.cloudflare) {
+			providerConfig = {
+				apiKey: '', // Not needed for Cloudflare Workers AI
+				model: this.config.cloudflare.model ?? '@cf/openai/gpt-oss-20b',
+				temperature: this.config.defaultTemperature ?? 0.7,
+				maxTokens: this.config.defaultMaxTokens ?? 1000
+			};
 		} else {
 			throw new Error(`Provider ${this.config.provider} not properly configured`);
+		}
+
+		// For Cloudflare Workers AI, pass the AI binding to the factory
+		if (this.config.provider === 'cloudflare-worker-ai' && this.ai) {
+			return factory.createProvider(providerConfig, this.ai);
 		}
 
 		return factory.createProvider(providerConfig);
@@ -101,8 +118,8 @@ export class LLMFactory {
 export class LLMService {
 	private factory: LLMFactory;
 
-	constructor(config: LLMConfig) {
-		this.factory = new LLMFactory(config);
+	constructor(config: LLMConfig, ai?: CloudflareAIBinding) {
+		this.factory = new LLMFactory(config, ai);
 	}
 
 	/**
@@ -158,6 +175,6 @@ export class LLMService {
  * Create a new LLM service instance with the provided configuration
  * No longer using singleton to ensure fresh environment config
  */
-export function createLLMService(config: LLMConfig): LLMService {
-	return new LLMService(config);
+export function createLLMService(config: LLMConfig, ai?: CloudflareAIBinding): LLMService {
+	return new LLMService(config, ai);
 }

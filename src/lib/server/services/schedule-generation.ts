@@ -10,6 +10,7 @@ import { getApplicationLLMService } from './llm';
 import { SchedulesService } from './schedules';
 import { ConversationService } from './conversation';
 import type { D1Database } from '@cloudflare/workers-types';
+import type { CloudflareAIBinding } from '../config/env';
 
 export interface ScheduleGenerationOptions {
 	userId: string;
@@ -38,11 +39,12 @@ export interface GeneratedSchedule {
 export class ScheduleGenerationService {
 	constructor(
 		private d1Db: D1Database,
-		private config: LLMConfig
+		private config: LLMConfig,
+		private ai?: CloudflareAIBinding
 	) {}
 
 	private get llmService() {
-		return getApplicationLLMService(this.config);
+		return getApplicationLLMService(this.config, this.ai);
 	}
 
 	private get schedulesService() {
@@ -214,6 +216,10 @@ export class ScheduleGenerationService {
 }
 
 // Export factory function
-export function createScheduleGenerationService(d1Db: D1Database, config: LLMConfig) {
-	return new ScheduleGenerationService(d1Db, config);
+export function createScheduleGenerationService(
+	d1Db: D1Database,
+	config: LLMConfig,
+	ai?: CloudflareAIBinding
+) {
+	return new ScheduleGenerationService(d1Db, config, ai);
 }

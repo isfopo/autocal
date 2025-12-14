@@ -11,7 +11,7 @@ import { SchedulesService } from './schedules';
 import { ScheduleSessionsRepository, QuestionsAnswersRepository } from '../repositories';
 import type { LLMMessage } from '../llm/types';
 import type { D1Database } from '@cloudflare/workers-types';
-import type { AppConfig } from '../config/env';
+import type { AppConfig, CloudflareAIBinding } from '../config/env';
 
 export interface ConversationContext {
 	conversationId: string;
@@ -51,11 +51,12 @@ export interface UserResponseAnalysis {
 export class ConversationalEngine {
 	constructor(
 		private d1Db: D1Database,
-		private config: AppConfig
+		private config: AppConfig,
+		private ai?: CloudflareAIBinding
 	) {}
 
 	private get llmService() {
-		return getApplicationLLMService(this.config.llm);
+		return getApplicationLLMService(this.config.llm, this.ai);
 	}
 
 	private get schedulesService() {
@@ -456,6 +457,10 @@ If this topic seems complete, naturally transition to the next logical topic.`;
 }
 
 // Export singleton instance
-export function createConversationalEngine(d1Db: D1Database, config: AppConfig) {
-	return new ConversationalEngine(d1Db, config);
+export function createConversationalEngine(
+	d1Db: D1Database,
+	config: AppConfig,
+	ai?: CloudflareAIBinding
+) {
+	return new ConversationalEngine(d1Db, config, ai);
 }

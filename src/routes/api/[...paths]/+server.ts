@@ -84,7 +84,7 @@ app.post('/conversation/start', jwtAuth, async (c) => {
 			await import('$lib/server/services/conversational-engine');
 		const config = loadAppConfig(c.env);
 
-		const conversationalEngine = createConversationalEngine(c.env.d1Db, config);
+		const conversationalEngine = createConversationalEngine(c.env.d1Db, config, c.env.AI);
 		const context = await conversationalEngine.startConversation(user.sub);
 
 		// Generate initial conversational message
@@ -143,7 +143,7 @@ app.post('/conversation/continue', jwtAuth, async (c) => {
 		const { createConversationalEngine } =
 			await import('$lib/server/services/conversational-engine');
 		const config = loadAppConfig(c.env);
-		const conversationalEngine = createConversationalEngine(c.env.d1Db, config);
+		const conversationalEngine = createConversationalEngine(c.env.d1Db, config, c.env.AI);
 
 		// Load existing conversation context
 		let context = await conversationalEngine.loadConversation(conversationId);

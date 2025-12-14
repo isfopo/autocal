@@ -10,6 +10,9 @@ compatibility_flags = ["nodejs_compat"]
 directory = ".svelte-kit/cloudflare"
 binding = "ASSETS"
 
+[ai]
+binding = "AI"
+
 # Local development environment variables
 [vars]
 APP_ENV = "local"
@@ -24,6 +27,11 @@ JWT_REFRESH_SECRET = "local-refresh-secret-for-development"
 JWT_ACCESS_TTL_SECONDS = "900"
 JWT_REFRESH_TTL_SECONDS = "604800"
 
+# Models for local development
+GEMINI_MODEL = "gemma-3-12b"
+OPENAI_MODEL = "gpt-4"
+CLOUDFLARE_WORKER_AI_MODEL = "@cf/openai/gpt-oss-20b"
+
 # API Keys for local development (set these in your .env.local file)
 # GEMINI_API_KEY = "your-gemini-api-key"
 # OPENAI_API_KEY = "your-openai-api-key"
@@ -34,10 +42,15 @@ binding = "d1Db"
 database_name = "autocal-dev-db"
 database_id = "db9b5ebd-2141-40b2-ae83-9aa080221e59"  # Local development database
 
+# Local AI binding for Cloudflare Workers AI
+[ai]
+binding = "AI"
+
 # Production environment (when deployed)
 [env.production.vars]
 APP_ENV = "production"
 LLM_PROVIDER = "gemini"
+GEMINI_MODEL = "gemma-3-12b"
 LLM_TEMPERATURE = "0.7"
 LLM_MAX_TOKENS = "1000"
 
@@ -46,3 +59,7 @@ LLM_MAX_TOKENS = "1000"
 binding = "d1Db"
 database_name = "autocal-db"
 database_id = "071853d4-4dcd-4499-a581-3c99ffc38d27"
+
+# Production AI binding for Cloudflare Workers AI
+[env.production.ai]
+binding = "AI"

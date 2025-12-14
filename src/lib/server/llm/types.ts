@@ -5,6 +5,8 @@
  * with consistent error handling, token tracking, and response validation.
  */
 
+import type { CloudflareAIBinding } from '../config/env';
+
 export interface LLMMessage {
 	role: 'system' | 'user' | 'assistant';
 	content: string;
@@ -62,5 +64,5 @@ export interface LLMProvider {
 }
 
 export interface LLMProviderFactory {
-	createProvider(config: LLMProviderConfig): LLMProvider;
+	createProvider(config: LLMProviderConfig, ai?: CloudflareAIBinding): LLMProvider;
 }
