@@ -1,3 +1,4 @@
+import type { CloudflareAIBinding } from '$lib/server/config/env';
 import type {
 	LLMMessage,
 	LLMUsage,
@@ -165,8 +166,7 @@ export class CloudflareWorkerAiProvider implements LLMProvider {
  * Factory for creating Cloudflare Workers AI providers
  */
 export class CloudflareWorkerAiProviderFactory {
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	createProvider(config: LLMProviderConfig, ai?: any): LLMProvider {
+	createProvider(config: LLMProviderConfig, ai: CloudflareAIBinding): LLMProvider {
 		return new CloudflareWorkerAiProvider(config, ai);
 	}
 }

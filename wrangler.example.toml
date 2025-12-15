@@ -30,7 +30,7 @@ JWT_REFRESH_TTL_SECONDS = "604800"
 # Models for local development
 GEMINI_MODEL = "gemma-3-12b"
 OPENAI_MODEL = "gpt-4"
-CLOUDFLARE_WORKER_AI_MODEL = "@cf/openai/gpt-oss-20b"
+CLOUDFLARE_MODEL = "@cf/openai/gpt-oss-20b"
 
 # API Keys for local development (set these in your .env.local file)
 # GEMINI_API_KEY = "your-gemini-api-key"

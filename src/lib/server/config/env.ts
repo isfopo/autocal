@@ -57,6 +57,9 @@ export type LLMConfig = {
 		apiKey: string;
 		model: string;
 	};
+	cloudflare?: {
+		model: string;
+	};
 	temperature: number;
 	maxTokens: number;
 };
@@ -197,6 +200,13 @@ export const loadAppConfig = (env: Bindings): AppConfig => {
 		llmConfig.gemini = {
 			apiKey: geminiApiKey,
 			model: geminiModel
+		};
+	} else if (llmProvider === 'cloudflare-worker-ai') {
+		const cloudflareModel = readEnvValue(env, 'CLOUDFLARE_MODEL', environment, {
+			fallback: 'cloudflare-model'
+		})!;
+		llmConfig.cloudflare = {
+			model: cloudflareModel
 		};
 	}
 

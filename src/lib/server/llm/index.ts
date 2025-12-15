@@ -55,6 +55,7 @@ export class LLMFactory {
 	 */
 	createProvider(): LLMProvider {
 		const factory = PROVIDER_FACTORIES[this.config.provider];
+		console.log(factory);
 		if (!factory) {
 			throw new Error(`Unknown LLM provider: ${this.config.provider}`);
 		}
