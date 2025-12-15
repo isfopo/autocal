@@ -1,4 +1,4 @@
-import type { CloudflareAIBinding } from '$lib/server/config/env';
+import type { Ai, AiModels } from '@cloudflare/workers-types';
 import type {
 	LLMMessage,
 	LLMUsage,
@@ -12,15 +12,10 @@ import type {
  * Cloudflare Workers AI provider implementation
  */
 export class CloudflareWorkerAiProvider implements LLMProvider {
-	private config: LLMProviderConfig;
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	private ai?: any; // Cloudflare AI binding
-
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	constructor(config: LLMProviderConfig, ai?: any) {
-		this.config = config;
-		this.ai = ai;
-	}
+	constructor(
+		private config: LLMProviderConfig,
+		private ai?: Ai
+	) {}
 
 	async validateConfig(): Promise<boolean> {
 		try {
@@ -58,7 +53,7 @@ export class CloudflareWorkerAiProvider implements LLMProvider {
 			// Convert messages to Cloudflare Workers AI format
 			const prompt = this.convertMessagesToPrompt(messages);
 
-			const response = (await this.ai.run(mergedConfig.model, {
+			const response = (await this.ai.run(mergedConfig.model as keyof AiModels, {
 				prompt,
 				temperature: mergedConfig.temperature ?? 0.7,
 				max_tokens: mergedConfig.maxTokens ?? 1000,
