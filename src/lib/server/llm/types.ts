@@ -21,7 +21,7 @@ export interface LLMUsage {
 export interface LLMResponse {
 	content: string;
 	usage: LLMUsage;
-	finishReason: 'stop' | 'length' | 'content_filter' | null;
+	finishReason?: 'stop' | 'length' | 'content_filter' | null;
 }
 
 export interface LLMStreamChunk {

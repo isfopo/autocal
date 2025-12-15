@@ -1,34 +1,6 @@
-import type { D1Database } from '@cloudflare/workers-types';
+import type { Ai, D1Database, Fetcher } from '@cloudflare/workers-types';
 import type { LLMProviderType } from '../llm';
-
-// Cloudflare Workers AI binding interface
-export interface CloudflareAIBinding {
-	run<T>(
-		model: string,
-		options: {
-			prompt: string;
-			temperature?: number;
-			max_tokens?: number;
-			stream?: boolean;
-		}
-	): Promise<T> | AsyncIterable<T>;
-}
-
-export type Bindings = {
-	d1Db: D1Database;
-	ASSETS: unknown;
-	AI?: CloudflareAIBinding;
-	APP_ENV: string;
-	LLM_PROVIDER: string;
-	LLM_TEMPERATURE: string;
-	LLM_MAX_TOKENS: string;
-	JWT_ACCESS_SECRET: string;
-	JWT_REFRESH_SECRET: string;
-	JWT_ACCESS_TTL_SECONDS: string;
-	JWT_REFRESH_TTL_SECONDS: string;
-	JWT_ISSUER: string;
-	GEMINI_API_KEY: string;
-};
+import type { Env } from '../../../worker-configuration';
 
 export type AppEnvironment = 'local' | 'staging' | 'production';
 
@@ -76,26 +48,28 @@ const isValidEnvironment = (value: string | undefined): value is AppEnvironment 
 	return value === 'local' || value === 'staging' || value === 'production';
 };
 
+type EnvKey = keyof Env | `${keyof Env}_${Uppercase<AppEnvironment>}`;
+
 // Transform a base environment variable key into an environment-specific suffix.
-const toEnvKey = (baseKey: string, environment: AppEnvironment) =>
-	`${baseKey}_${environment.toUpperCase()}`;
+const toEnvKey = (baseKey: keyof Env | EnvKey, environment: AppEnvironment): EnvKey =>
+	`${baseKey}_${environment.toUpperCase()}` as EnvKey;
 
 // Fetch environment variables with environment-specific override and optional requirements.
 function readEnvValue(
-	env: Bindings,
-	baseKey: string,
+	env: Env,
+	baseKey: EnvKey,
 	environment: AppEnvironment,
 	options: { required: true; fallback?: string }
 ): string;
 function readEnvValue(
-	env: Bindings,
-	baseKey: string,
+	env: Env,
+	baseKey: EnvKey,
 	environment: AppEnvironment,
 	options?: { required?: boolean; fallback?: string }
 ): string | undefined;
 function readEnvValue(
-	env: Bindings,
-	baseKey: string,
+	env: Env,
+	baseKey: EnvKey,
 	environment: AppEnvironment,
 	options: { required?: boolean; fallback?: string } = {}
 ): string | undefined {
@@ -103,8 +77,8 @@ function readEnvValue(
 	// we assert 'env' to a type that allows string indexing. In Cloudflare Workers, the `env` object
 	// typically includes both explicitly defined bindings (like D1Database) and string-based environment variables.
 	const envWithIndexSignature = env as Record<
-		string,
-		string | D1Database | CloudflareAIBinding | undefined
+		EnvKey,
+		string | D1Database | Ai | Fetcher | undefined
 	>;
 
 	const candidate =

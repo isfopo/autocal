@@ -79,8 +79,7 @@ export class CloudflareWorkerAiProvider implements LLMProvider {
 
 			return {
 				content,
-				usage,
-				finishReason: 'stop' // Cloudflare doesn't provide finish reasons
+				usage
 			};
 		} catch (error) {
 			console.error('Cloudflare Workers AI generate error:', error);
