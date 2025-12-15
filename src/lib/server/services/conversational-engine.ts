@@ -10,8 +10,8 @@ import { getApplicationLLMService } from './llm';
 import { SchedulesService } from './schedules';
 import { ScheduleSessionsRepository, QuestionsAnswersRepository } from '../repositories';
 import type { LLMMessage } from '../llm/types';
-import type { D1Database } from '@cloudflare/workers-types';
-import type { AppConfig, CloudflareAIBinding } from '../config/env';
+import type { Ai, D1Database } from '@cloudflare/workers-types';
+import type { AppConfig } from '../config/env';
 
 export interface ConversationContext {
 	conversationId: string;
@@ -52,7 +52,7 @@ export class ConversationalEngine {
 	constructor(
 		private d1Db: D1Database,
 		private config: AppConfig,
-		private ai?: CloudflareAIBinding
+		private ai?: Ai
 	) {}
 
 	private get llmService() {
@@ -457,10 +457,6 @@ If this topic seems complete, naturally transition to the next logical topic.`;
 }
 
 // Export singleton instance
-export function createConversationalEngine(
-	d1Db: D1Database,
-	config: AppConfig,
-	ai?: CloudflareAIBinding
-) {
+export function createConversationalEngine(d1Db: D1Database, config: AppConfig, ai?: Ai) {
 	return new ConversationalEngine(d1Db, config, ai);
 }

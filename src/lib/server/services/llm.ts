@@ -13,7 +13,7 @@ import {
 } from '../llm/index';
 import type { LLMMessage, LLMProviderConfig } from '../llm/types';
 import { createScheduleGenerationPrompt } from '../llm/prompts';
-import type { CloudflareAIBinding } from '../config/env';
+import type { Ai } from '@cloudflare/workers-types';
 
 /**
  * Application LLM Service
@@ -24,7 +24,7 @@ import type { CloudflareAIBinding } from '../config/env';
 export class ApplicationLLMService {
 	private llmService: LLMService;
 
-	constructor(config: LLMConfig, ai?: CloudflareAIBinding) {
+	constructor(config: LLMConfig, ai?: Ai) {
 		this.llmService = createLLMService(config, ai);
 	}
 
@@ -157,10 +157,7 @@ export class ApplicationLLMService {
 /**
  * Get or create the application LLM service singleton
  */
-export function getApplicationLLMService(
-	config: LLMConfig,
-	ai?: CloudflareAIBinding
-): ApplicationLLMService {
+export function getApplicationLLMService(config: LLMConfig, ai?: Ai): ApplicationLLMService {
 	// Always create a new instance to ensure fresh configuration
 	// This prevents caching of environment variables
 	return new ApplicationLLMService(config, ai);

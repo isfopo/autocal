@@ -9,7 +9,7 @@ import { OpenAIProviderFactory } from './providers/openai';
 import { GeminiProviderFactory } from './providers/gemini';
 import { CloudflareWorkerAiProviderFactory } from './providers/cloudflareWorkerAI';
 import type { LLMProvider, LLMProviderConfig, LLMProviderFactory } from './types';
-import type { CloudflareAIBinding } from '../config/env';
+import type { Ai } from '@cloudflare/workers-types';
 
 export type LLMProviderType = 'openai' | 'gemini' | 'cloudflare-worker-ai';
 
@@ -47,7 +47,7 @@ const PROVIDER_FACTORIES: Record<LLMProviderType, LLMProviderFactory> = {
 export class LLMFactory {
 	constructor(
 		private config: LLMConfig,
-		private ai?: CloudflareAIBinding
+		private ai?: Ai
 	) {}
 
 	/**
@@ -119,7 +119,7 @@ export class LLMFactory {
 export class LLMService {
 	private factory: LLMFactory;
 
-	constructor(config: LLMConfig, ai?: CloudflareAIBinding) {
+	constructor(config: LLMConfig, ai?: Ai) {
 		this.factory = new LLMFactory(config, ai);
 	}
 
@@ -176,6 +176,6 @@ export class LLMService {
  * Create a new LLM service instance with the provided configuration
  * No longer using singleton to ensure fresh environment config
  */
-export function createLLMService(config: LLMConfig, ai?: CloudflareAIBinding): LLMService {
+export function createLLMService(config: LLMConfig, ai?: Ai): LLMService {
 	return new LLMService(config, ai);
 }
