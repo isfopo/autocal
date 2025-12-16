@@ -50,13 +50,9 @@ export class CloudflareWorkerAiProvider implements LLMProvider {
 		}
 
 		try {
-			// Convert messages to Cloudflare Workers AI format
-			const prompt = this.convertMessagesToPrompt(messages);
-
+			// Use messages format for chat models - Cloudflare AI expects either messages OR prompt, not both
 			const response = (await this.ai.run(mergedConfig.model as keyof AiModels, {
-				prompt,
-				temperature: mergedConfig.temperature ?? 0.7,
-				max_tokens: mergedConfig.maxTokens ?? 1000,
+				messages,
 				stream: false
 			})) as Record<string, unknown>;
 
@@ -64,7 +60,8 @@ export class CloudflareWorkerAiProvider implements LLMProvider {
 			const content = (response.response as string) || (response.result as string) || '';
 
 			// Estimate token usage (Cloudflare doesn't provide exact counts)
-			const estimatedPromptTokens = Math.ceil(prompt.length / 4); // Rough estimate
+			const promptText = messages.map((m) => m.content).join(' ');
+			const estimatedPromptTokens = Math.ceil(promptText.length / 4); // Rough estimate
 			const estimatedCompletionTokens = Math.ceil(content.length / 4);
 			const usage: LLMUsage = {
 				promptTokens: estimatedPromptTokens,
@@ -74,7 +71,8 @@ export class CloudflareWorkerAiProvider implements LLMProvider {
 
 			return {
 				content,
-				usage
+				usage,
+				finishReason: 'stop' // Cloudflare doesn't provide finish reasons
 			};
 		} catch (error) {
 			console.error('Cloudflare Workers AI generate error:', error);
@@ -95,25 +93,21 @@ export class CloudflareWorkerAiProvider implements LLMProvider {
 		}
 
 		try {
-			// Convert messages to Cloudflare Workers AI format
-			const prompt = this.convertMessagesToPrompt(messages);
-
-			const response = await this.ai.run(mergedConfig.model, {
-				prompt,
-				temperature: mergedConfig.temperature ?? 0.7,
-				max_tokens: mergedConfig.maxTokens ?? 1000,
+			const response = await this.ai.run(mergedConfig.model as keyof AiModels, {
+				messages,
 				stream: true
 			});
 
 			// Cloudflare Workers AI streaming response
 			let accumulatedContent = '';
+			const promptText = messages.map((m) => m.content).join(' ');
 
 			for await (const chunk of response) {
-				const content = chunk.response || chunk.result || '';
+				const content = (chunk.response as string) || (chunk.result as string) || '';
 				accumulatedContent += content;
 
 				// Estimate token usage
-				const estimatedPromptTokens = Math.ceil(prompt.length / 4);
+				const estimatedPromptTokens = Math.ceil(promptText.length / 4);
 				const estimatedCompletionTokens = Math.ceil(accumulatedContent.length / 4);
 
 				const streamChunk: LLMStreamChunk = {
@@ -134,33 +128,13 @@ export class CloudflareWorkerAiProvider implements LLMProvider {
 			);
 		}
 	}
-
-	/**
-	 * Convert LLM messages to a prompt string for Cloudflare Workers AI
-	 */
-	private convertMessagesToPrompt(messages: LLMMessage[]): string {
-		return messages
-			.map((message) => {
-				switch (message.role) {
-					case 'system':
-						return `System: ${message.content}`;
-					case 'user':
-						return `User: ${message.content}`;
-					case 'assistant':
-						return `Assistant: ${message.content}`;
-					default:
-						return message.content;
-				}
-			})
-			.join('\n\n');
-	}
 }
 
 /**
  * Factory for creating Cloudflare Workers AI providers
  */
 export class CloudflareWorkerAiProviderFactory {
-	createProvider(config: LLMProviderConfig, ai: CloudflareAIBinding): LLMProvider {
+	createProvider(config: LLMProviderConfig, ai: Ai): LLMProvider {
 		return new CloudflareWorkerAiProvider(config, ai);
 	}
 }
