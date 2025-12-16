@@ -49,14 +49,14 @@ export interface UserResponseAnalysis {
 }
 
 export class ConversationalEngine {
+	private ai?: any;
+
 	constructor(
 		private d1Db: D1Database,
 		private config: AppConfig,
-		private ai?: Ai
-	) {}
-
-	private get llmService() {
-		return getApplicationLLMService(this.config.llm, this.ai);
+		ai?: any
+	) {
+		this.ai = ai;
 	}
 
 	private get schedulesService() {
@@ -69,6 +69,10 @@ export class ConversationalEngine {
 
 	private get qaRepo() {
 		return new QuestionsAnswersRepository(this.d1Db);
+	}
+
+	private get llmService() {
+		return getApplicationLLMService(this.config.llm, this.ai);
 	}
 
 	/**
@@ -279,6 +283,38 @@ Generate a brief, friendly clarification question to help understand better.`;
 	}
 
 	/**
+	 * Robust JSON parsing with fallback extraction
+	 */
+	private parseJsonResponse(response: string): Record<string, any> | null {
+		// First try direct parsing
+		try {
+			return JSON.parse(response.trim());
+		} catch {
+			// Try to extract JSON from the response using regex
+			const jsonMatch = response.match(/\{[\s\S]*\}/);
+			if (jsonMatch) {
+				try {
+					return JSON.parse(jsonMatch[0]);
+				} catch {
+					// Continue to fallback
+				}
+			}
+
+			// Try to extract JSON-like content between code blocks
+			const codeBlockMatch = response.match(/```(?:json)?\s*\n?(\{[\s\S]*?\})\s*\n?```/);
+			if (codeBlockMatch) {
+				try {
+					return JSON.parse(codeBlockMatch[1]);
+				} catch {
+					// Continue to fallback
+				}
+			}
+
+			return null;
+		}
+	}
+
+	/**
 	 * Analyze user response using LLM to extract structured information
 	 */
 	private async analyzeUserResponse(
@@ -297,15 +333,17 @@ Your task is to:
 Current topic: ${context.currentTopic}
 Previously extracted information: ${JSON.stringify(context.extractedInfo, null, 2)}
 
-Return a JSON object with this structure:
+CRITICAL: You MUST respond with ONLY a valid JSON object. Do not include any other text, explanations, or formatting. The response must be parseable JSON.
+
+Required JSON structure:
 {
   "understood": boolean,
-  "extractedData": { /* structured data extracted from response */ },
-  "confidence": number (0-1),
+  "extractedData": {},
+  "confidence": number,
   "clarificationNeeded": boolean,
-  "clarificationQuestion": "string or null",
+  "clarificationQuestion": null,
   "topicCompleted": boolean,
-  "nextTopic": "string or null"
+  "nextTopic": null
 }`;
 
 		const messages: LLMMessage[] = [
@@ -313,17 +351,78 @@ Return a JSON object with this structure:
 			{ role: 'user', content: userMessage }
 		];
 
-		const llmResponse = await this.llmService.generate(messages);
-		const analysis = JSON.parse(llmResponse);
+		let llmResponse: string;
+		let analysis: Record<string, any> | null = null;
 
+		try {
+			llmResponse = await this.llmService.generate(messages);
+			analysis = this.parseJsonResponse(llmResponse);
+		} catch (error) {
+			console.error('LLM analysis failed:', error);
+			// Continue to fallback
+		}
+
+		// If parsing failed, try a second attempt with even stricter instructions
+		if (!analysis) {
+			console.warn('Initial JSON parsing failed, attempting retry with stricter prompt');
+
+			const retryPrompt = `Analyze this user response and return ONLY valid JSON. No other text.
+
+User response: "${userMessage}"
+Topic: ${context.currentTopic}
+
+Return exactly this format with no extra text:
+{"understood":true,"extractedData":{},"confidence":0.8,"clarificationNeeded":false,"clarificationQuestion":null,"topicCompleted":true,"nextTopic":"goals"}`;
+
+			try {
+				const retryResponse = await this.llmService.generate([
+					{ role: 'system', content: 'You must return only valid JSON. No explanations.' },
+					{ role: 'user', content: retryPrompt }
+				]);
+				analysis = this.parseJsonResponse(retryResponse);
+			} catch (error) {
+				console.error('Retry JSON parsing also failed:', error);
+			}
+		}
+
+		// Final fallback with sensible defaults
+		if (!analysis) {
+			console.warn('All JSON parsing attempts failed, using fallback analysis');
+			return {
+				understood: true,
+				extractedData: { rawResponse: userMessage },
+				confidence: 0.5,
+				clarificationNeeded: false,
+				topicCompleted: true,
+				nextTopic: this.getNextTopic(context.currentTopic, context.extractedInfo)
+			};
+		}
+
+		// Validate and sanitize the parsed analysis
 		return {
-			understood: analysis.understood ?? false,
-			extractedData: analysis.extractedData ?? {},
-			confidence: analysis.confidence ?? 0,
-			clarificationNeeded: analysis.clarificationNeeded ?? false,
-			clarificationQuestion: analysis.clarificationQuestion || undefined,
-			topicCompleted: analysis.topicCompleted ?? false,
-			nextTopic: analysis.nextTopic || undefined
+			understood: typeof analysis.understood === 'boolean' ? analysis.understood : false,
+			extractedData:
+				typeof analysis.extractedData === 'object' && analysis.extractedData !== null
+					? analysis.extractedData
+					: {},
+			confidence:
+				typeof analysis.confidence === 'number' &&
+				analysis.confidence >= 0 &&
+				analysis.confidence <= 1
+					? analysis.confidence
+					: 0.5,
+			clarificationNeeded:
+				typeof analysis.clarificationNeeded === 'boolean' ? analysis.clarificationNeeded : false,
+			clarificationQuestion:
+				typeof analysis.clarificationQuestion === 'string' && analysis.clarificationQuestion
+					? analysis.clarificationQuestion
+					: undefined,
+			topicCompleted:
+				typeof analysis.topicCompleted === 'boolean' ? analysis.topicCompleted : false,
+			nextTopic:
+				typeof analysis.nextTopic === 'string' && analysis.nextTopic
+					? analysis.nextTopic
+					: undefined
 		};
 	}
 
